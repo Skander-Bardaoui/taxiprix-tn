@@ -11,6 +11,8 @@ une fourchette de prix en dinars tunisiens (TND).
 
 - `backend/` : API FastAPI, Python 3.12.
 - `frontend/` : interface React 19 + Vite + TypeScript strict + Tailwind CSS v4.
+- `docs/` : audit de migration et guides d'exploitation.
+- `supabase/` : configuration, migrations et Edge Functions (migration en cours).
 - `stitch_taxiprix_tn_estimator/` : maquettes HTML et captures de reference
   (variantes mobile et bureau pour les quatre ecrans).
 
@@ -283,6 +285,23 @@ npm run lint
 Le frontend attend l'API sur `http://127.0.0.1:8000` (`VITE_API_URL`). Les deux
 serveurs doivent tourner pour la recette.
 
+## Migration Supabase
+
+- Branche de travail : `migration-supabase`.
+- Sauvegarde de l'application FastAPI : tag `legacy-fastapi`, commit `1976a5f`.
+  Le backend ne sera supprime qu'a la phase 7, apres parite prouvee.
+- Audit complet : `docs/MIGRATION_AUDIT.md` (endpoints, logique metier,
+  configuration, correspondance avant/apres, anomalies et plan par phases).
+- Golden cases : `supabase/functions/_shared/fixtures/golden_cases.json`.
+  22 cas autonomes generes depuis l'oracle Python, avec tarifs complets,
+  entrees, options et resultat attendu en millimes.
+- Les montants 10 %, 500 et 250 millimes des cas supplementaires sont des
+  fixtures pytest, pas des tarifs officiels. La configuration de production reste
+  desactivee, non verifiee et sans montant.
+- Aucune couche SQL n'existait avant la migration : pas de SQLAlchemy, Alembic,
+  table ni donnee historique. Le script de donnees devra documenter une archive
+  vide, sans inventer de lignes.
+
 ## Etat actuel
 
 - Etape 1 terminee : socle backend, tarifs, tests et documentation.
@@ -320,6 +339,10 @@ serveurs doivent tourner pour la recette.
 - Les frais d'attente et les trois supplements restent a zero tant que leurs
   montants officiels ne sont pas verifies et renseignes. Les zones aeroport et
   leurs rayons sont deja modifiables.
+- Migration Supabase, phase 0 terminee le 2026-11-15 : baseline versionnee,
+  tag `legacy-fastapi`, branche `migration-supabase`, audit produit et
+  22 golden cases generes depuis Python. Les 97 tests pytest passent toujours ;
+  FastAPI reste inchange et aucune fonctionnalite Supabase n'est encore active.
 
 ## Consigne de maintenance
 

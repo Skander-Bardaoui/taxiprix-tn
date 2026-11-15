@@ -1,0 +1,2099 @@
+{
+  "schema_version": 1,
+  "description": "Golden fare cases generated from the legacy Python implementation. Expected values are in integer millimes. Supplement amounts are pytest fixtures, not production tariffs.",
+  "source": {
+    "fare": "backend/app/services/fare.py",
+    "traffic": "backend/app/services/traffic.py",
+    "orchestration": "backend/app/services/route_estimate.py",
+    "tariffs": "backend/config/tariffs.json"
+  },
+  "default_tariffs": {
+    "currency": "TND",
+    "last_update": "2022-12-15",
+    "base_fare_millimes": 900,
+    "step_millimes": 47,
+    "step_meters": 79.0,
+    "waiting_millimes_per_step": null,
+    "waiting_step_seconds": null,
+    "range_factor_min": 1.0,
+    "range_factor_max": 1.2,
+    "traffic_multipliers": [
+      {
+        "start": "07:00:00",
+        "end": "09:00:00",
+        "multiplier": 1.4
+      },
+      {
+        "start": "16:30:00",
+        "end": "19:00:00",
+        "multiplier": 1.4
+      }
+    ],
+    "surcharges": {
+      "night": {
+        "enabled": false,
+        "verified": false,
+        "value": {
+          "percentage": null,
+          "start": null,
+          "end": null
+        }
+      },
+      "airport": {
+        "enabled": false,
+        "verified": false,
+        "value": {
+          "amount_millimes": null,
+          "zones": [
+            {
+              "name": "Tunis-Carthage",
+              "lat": 36.851,
+              "lon": 10.2272,
+              "radius_m": 3000.0
+            },
+            {
+              "name": "Monastir Habib Bourguiba",
+              "lat": 35.7581,
+              "lon": 10.7547,
+              "radius_m": 3000.0
+            },
+            {
+              "name": "Djerba-Zarzis",
+              "lat": 33.875,
+              "lon": 10.7755,
+              "radius_m": 3000.0
+            },
+            {
+              "name": "Sfax-Thyna",
+              "lat": 34.7179,
+              "lon": 10.6909,
+              "radius_m": 3000.0
+            },
+            {
+              "name": "Enfidha-Hammamet",
+              "lat": 36.0758,
+              "lon": 10.4386,
+              "radius_m": 3000.0
+            }
+          ]
+        }
+      },
+      "luggage": {
+        "enabled": false,
+        "verified": false,
+        "value": {
+          "amount_per_bag_millimes": null
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "reference_10_km_off_peak",
+      "description": "Reference pytest: 10 km, 900 s at noon, current tariffs.",
+      "distance_m": 10000.0,
+      "duration_s": 900.0,
+      "departure_time": "2026-11-16T12:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 900,
+        "step_millimes": 47,
+        "step_meters": 79.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.2,
+        "traffic_multipliers": [
+          {
+            "start": "07:00:00",
+            "end": "09:00:00",
+            "multiplier": 1.4
+          },
+          {
+            "start": "16:30:00",
+            "end": "19:00:00",
+            "multiplier": 1.4
+          }
+        ],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 6849,
+        "price_max": 8219,
+        "breakdown": {
+          "base_fare": 900,
+          "distance_part": 5949,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 6849
+        },
+        "distance_km": 10.0,
+        "duration_min": 15.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "reference_route_9_km_peak",
+      "description": "Mocked ORS route from the pytest suite at 07:30.",
+      "distance_m": 9000.0,
+      "duration_s": 1200.0,
+      "departure_time": "2026-11-16T07:30:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 900,
+        "step_millimes": 47,
+        "step_meters": 79.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.2,
+        "traffic_multipliers": [
+          {
+            "start": "07:00:00",
+            "end": "09:00:00",
+            "multiplier": 1.4
+          },
+          {
+            "start": "16:30:00",
+            "end": "19:00:00",
+            "multiplier": 1.4
+          }
+        ],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 6254,
+        "price_max": 7505,
+        "breakdown": {
+          "base_fare": 900,
+          "distance_part": 5354,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 6254
+        },
+        "distance_km": 9.0,
+        "duration_min": 28.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. La durée estimée a été majorée de 40 % (07:00-09:00)."
+        ]
+      }
+    },
+    {
+      "name": "morning_peak_start_boundary",
+      "description": "07:00 is included in the morning peak range.",
+      "distance_m": 9000.0,
+      "duration_s": 1200.0,
+      "departure_time": "2026-11-16T07:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 900,
+        "step_millimes": 47,
+        "step_meters": 79.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.2,
+        "traffic_multipliers": [
+          {
+            "start": "07:00:00",
+            "end": "09:00:00",
+            "multiplier": 1.4
+          },
+          {
+            "start": "16:30:00",
+            "end": "19:00:00",
+            "multiplier": 1.4
+          }
+        ],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 6254,
+        "price_max": 7505,
+        "breakdown": {
+          "base_fare": 900,
+          "distance_part": 5354,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 6254
+        },
+        "distance_km": 9.0,
+        "duration_min": 28.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. La durée estimée a été majorée de 40 % (07:00-09:00)."
+        ]
+      }
+    },
+    {
+      "name": "morning_peak_end_boundary",
+      "description": "09:00 is excluded from the morning peak range.",
+      "distance_m": 9000.0,
+      "duration_s": 1200.0,
+      "departure_time": "2026-11-16T09:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 900,
+        "step_millimes": 47,
+        "step_meters": 79.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.2,
+        "traffic_multipliers": [
+          {
+            "start": "07:00:00",
+            "end": "09:00:00",
+            "multiplier": 1.4
+          },
+          {
+            "start": "16:30:00",
+            "end": "19:00:00",
+            "multiplier": 1.4
+          }
+        ],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 6254,
+        "price_max": 7505,
+        "breakdown": {
+          "base_fare": 900,
+          "distance_part": 5354,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 6254
+        },
+        "distance_km": 9.0,
+        "duration_min": 20.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "afternoon_peak_start_boundary",
+      "description": "16:30 is included in the afternoon peak range.",
+      "distance_m": 9000.0,
+      "duration_s": 1200.0,
+      "departure_time": "2026-11-16T16:30:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 900,
+        "step_millimes": 47,
+        "step_meters": 79.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.2,
+        "traffic_multipliers": [
+          {
+            "start": "07:00:00",
+            "end": "09:00:00",
+            "multiplier": 1.4
+          },
+          {
+            "start": "16:30:00",
+            "end": "19:00:00",
+            "multiplier": 1.4
+          }
+        ],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 6254,
+        "price_max": 7505,
+        "breakdown": {
+          "base_fare": 900,
+          "distance_part": 5354,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 6254
+        },
+        "distance_km": 9.0,
+        "duration_min": 28.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. La durée estimée a été majorée de 40 % (16:30-19:00)."
+        ]
+      }
+    },
+    {
+      "name": "afternoon_peak_end_boundary",
+      "description": "19:00 is excluded from the afternoon peak range.",
+      "distance_m": 9000.0,
+      "duration_s": 1200.0,
+      "departure_time": "2026-11-16T19:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 900,
+        "step_millimes": 47,
+        "step_meters": 79.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.2,
+        "traffic_multipliers": [
+          {
+            "start": "07:00:00",
+            "end": "09:00:00",
+            "multiplier": 1.4
+          },
+          {
+            "start": "16:30:00",
+            "end": "19:00:00",
+            "multiplier": 1.4
+          }
+        ],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 6254,
+        "price_max": 7505,
+        "breakdown": {
+          "base_fare": 900,
+          "distance_part": 5354,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 6254
+        },
+        "distance_km": 9.0,
+        "duration_min": 20.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "very_long_route",
+      "description": "1 000 km and 24 h remain finite and rounded correctly.",
+      "distance_m": 1000000.0,
+      "duration_s": 86400.0,
+      "departure_time": "2026-11-16T12:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 900,
+        "step_millimes": 47,
+        "step_meters": 79.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.2,
+        "traffic_multipliers": [
+          {
+            "start": "07:00:00",
+            "end": "09:00:00",
+            "multiplier": 1.4
+          },
+          {
+            "start": "16:30:00",
+            "end": "19:00:00",
+            "multiplier": 1.4
+          }
+        ],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 595837,
+        "price_max": 715004,
+        "breakdown": {
+          "base_fare": 900,
+          "distance_part": 594937,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 595837
+        },
+        "distance_km": 1000.0,
+        "duration_min": 1440.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "one_km_with_null_waiting_tariff",
+      "description": "Null waiting tariff is ignored and reported.",
+      "distance_m": 1000.0,
+      "duration_s": 1.0,
+      "departure_time": "2026-11-16T12:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 900,
+        "step_millimes": 47,
+        "step_meters": 79.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.2,
+        "traffic_multipliers": [
+          {
+            "start": "07:00:00",
+            "end": "09:00:00",
+            "multiplier": 1.4
+          },
+          {
+            "start": "16:30:00",
+            "end": "19:00:00",
+            "multiplier": 1.4
+          }
+        ],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 1495,
+        "price_max": 1794,
+        "breakdown": {
+          "base_fare": 900,
+          "distance_part": 595,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 1495
+        },
+        "distance_km": 1.0,
+        "duration_min": 0.02,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "distance_rounds_half_up",
+      "description": "1 m at 1 millime per 2 m rounds half up to 1 millime.",
+      "distance_m": 1.0,
+      "duration_s": 1.0,
+      "departure_time": "2026-11-16T12:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 0,
+        "step_millimes": 1,
+        "step_meters": 2.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 1,
+        "price_max": 1,
+        "breakdown": {
+          "base_fare": 0,
+          "distance_part": 1,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 1
+        },
+        "distance_km": 0.001,
+        "duration_min": 0.02,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "night_start_boundary_applies",
+      "description": "22:00 is included in a 22:00-05:00 night surcharge.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T22:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "percentage": 10.0,
+              "start": "22:00:00",
+              "end": "05:00:00"
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": []
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2200,
+        "price_max": 2200,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [
+            {
+              "label": "Supplément de nuit (22:00-05:00)",
+              "amount_millimes": 200
+            }
+          ],
+          "total": 2200
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Supplément non vérifié : Supplément de nuit (22:00-05:00).",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "night_before_start_does_not_apply",
+      "description": "21:59 is excluded from a 22:00-05:00 night surcharge.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T21:59:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "percentage": 10.0,
+              "start": "22:00:00",
+              "end": "05:00:00"
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": []
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2000,
+        "price_max": 2000,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 2000
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "night_after_midnight_applies",
+      "description": "04:59 is included in a 22:00-05:00 night surcharge.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-17T04:59:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "percentage": 10.0,
+              "start": "22:00:00",
+              "end": "05:00:00"
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": []
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2200,
+        "price_max": 2200,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [
+            {
+              "label": "Supplément de nuit (22:00-05:00)",
+              "amount_millimes": 200
+            }
+          ],
+          "total": 2200
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Supplément non vérifié : Supplément de nuit (22:00-05:00).",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "night_end_boundary_excluded",
+      "description": "05:00 is excluded from a 22:00-05:00 night surcharge.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-17T05:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "percentage": 10.0,
+              "start": "22:00:00",
+              "end": "05:00:00"
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": []
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2000,
+        "price_max": 2000,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 2000
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "night_same_day_period",
+      "description": "A 01:00-04:00 night range applies at 02:00.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T02:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "percentage": 10.0,
+              "start": "01:00:00",
+              "end": "04:00:00"
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": []
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2200,
+        "price_max": 2200,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [
+            {
+              "label": "Supplément de nuit (01:00-04:00)",
+              "amount_millimes": 200
+            }
+          ],
+          "total": 2200
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Supplément non vérifié : Supplément de nuit (01:00-04:00).",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "night_forced_outside_period",
+      "description": "Forcing the night surcharge applies it at noon.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T12:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": true,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "percentage": 10.0,
+              "start": "22:00:00",
+              "end": "05:00:00"
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": []
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2200,
+        "price_max": 2200,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [
+            {
+              "label": "Supplément de nuit (22:00-05:00)",
+              "amount_millimes": 200
+            }
+          ],
+          "total": 2200
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Supplément non vérifié : Supplément de nuit (22:00-05:00).",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "night_verified_has_no_unverified_warning",
+      "description": "A verified night surcharge applies without its warning.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T23:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": true,
+            "verified": true,
+            "value": {
+              "percentage": 10.0,
+              "start": "22:00:00",
+              "end": "05:00:00"
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": true,
+            "value": {
+              "amount_millimes": null,
+              "zones": []
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": true,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2200,
+        "price_max": 2200,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [
+            {
+              "label": "Supplément de nuit (22:00-05:00)",
+              "amount_millimes": 200
+            }
+          ],
+          "total": 2200
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "airport_origin_inside_zone",
+      "description": "The origin is inside the Tunis-Carthage zone.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T12:00:00",
+      "origin": {
+        "lat": 36.851,
+        "lon": 10.2272
+      },
+      "destination": {
+        "lat": 36.8065,
+        "lon": 10.1815
+      },
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "amount_millimes": 500,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2500,
+        "price_max": 2500,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [
+            {
+              "label": "Supplément aéroport (Tunis-Carthage)",
+              "amount_millimes": 500
+            }
+          ],
+          "total": 2500
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Supplément non vérifié : Supplément aéroport (Tunis-Carthage).",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "airport_destination_inside_zone",
+      "description": "The destination is inside the Tunis-Carthage zone.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T12:00:00",
+      "origin": {
+        "lat": 36.8065,
+        "lon": 10.1815
+      },
+      "destination": {
+        "lat": 36.851,
+        "lon": 10.2272
+      },
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "amount_millimes": 500,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2500,
+        "price_max": 2500,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [
+            {
+              "label": "Supplément aéroport (Tunis-Carthage)",
+              "amount_millimes": 500
+            }
+          ],
+          "total": 2500
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Supplément non vérifié : Supplément aéroport (Tunis-Carthage).",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "airport_outside_zone_does_not_apply",
+      "description": "Both points are outside every configured airport zone.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T12:00:00",
+      "origin": {
+        "lat": 36.8065,
+        "lon": 10.1815
+      },
+      "destination": {
+        "lat": 36.82,
+        "lon": 10.19
+      },
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 0,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "amount_millimes": 500,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2000,
+        "price_max": 2000,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 2000
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "luggage_two_bags",
+      "description": "Two bags at 250 millimes each add 500 millimes.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T12:00:00",
+      "origin": null,
+      "destination": null,
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 2,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": []
+            }
+          },
+          "luggage": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": 250
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2500,
+        "price_max": 2500,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [
+            {
+              "label": "Supplément bagages (2 bagages)",
+              "amount_millimes": 500
+            }
+          ],
+          "total": 2500
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Supplément non vérifié : Supplément bagages (2 bagages).",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "all_surcharges_combined",
+      "description": "Night, airport and luggage stack in a stable order.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T23:00:00",
+      "origin": {
+        "lat": 36.851,
+        "lon": 10.2272
+      },
+      "destination": {
+        "lat": 36.8065,
+        "lon": 10.1815
+      },
+      "force_night_surcharge": null,
+      "force_airport_surcharge": null,
+      "luggage_count": 1,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 1000,
+        "step_millimes": 1,
+        "step_meters": 1.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.0,
+        "traffic_multipliers": [],
+        "surcharges": {
+          "night": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "percentage": 10.0,
+              "start": "22:00:00",
+              "end": "05:00:00"
+            }
+          },
+          "airport": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "amount_millimes": 500,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": true,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": 250
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 2950,
+        "price_max": 2950,
+        "breakdown": {
+          "base_fare": 1000,
+          "distance_part": 1000,
+          "waiting_part": 0,
+          "surcharges": [
+            {
+              "label": "Supplément de nuit (22:00-05:00)",
+              "amount_millimes": 200
+            },
+            {
+              "label": "Supplément aéroport (Tunis-Carthage)",
+              "amount_millimes": 500
+            },
+            {
+              "label": "Supplément bagages (1 bagage)",
+              "amount_millimes": 250
+            }
+          ],
+          "total": 2950
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Supplément non vérifié : Supplément de nuit (22:00-05:00).",
+          "Supplément non vérifié : Supplément aéroport (Tunis-Carthage).",
+          "Supplément non vérifié : Supplément bagages (1 bagage).",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    },
+    {
+      "name": "production_supplements_unconfigured",
+      "description": "Current production tariffs apply no supplement even when forced.",
+      "distance_m": 1000.0,
+      "duration_s": 600.0,
+      "departure_time": "2026-11-16T23:00:00",
+      "origin": {
+        "lat": 36.851,
+        "lon": 10.2272
+      },
+      "destination": {
+        "lat": 36.8065,
+        "lon": 10.1815
+      },
+      "force_night_surcharge": true,
+      "force_airport_surcharge": true,
+      "luggage_count": 2,
+      "tariffs": {
+        "currency": "TND",
+        "last_update": "2022-12-15",
+        "base_fare_millimes": 900,
+        "step_millimes": 47,
+        "step_meters": 79.0,
+        "waiting_millimes_per_step": null,
+        "waiting_step_seconds": null,
+        "range_factor_min": 1.0,
+        "range_factor_max": 1.2,
+        "traffic_multipliers": [
+          {
+            "start": "07:00:00",
+            "end": "09:00:00",
+            "multiplier": 1.4
+          },
+          {
+            "start": "16:30:00",
+            "end": "19:00:00",
+            "multiplier": 1.4
+          }
+        ],
+        "surcharges": {
+          "night": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "percentage": null,
+              "start": null,
+              "end": null
+            }
+          },
+          "airport": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_millimes": null,
+              "zones": [
+                {
+                  "name": "Tunis-Carthage",
+                  "lat": 36.851,
+                  "lon": 10.2272,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Monastir Habib Bourguiba",
+                  "lat": 35.7581,
+                  "lon": 10.7547,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Djerba-Zarzis",
+                  "lat": 33.875,
+                  "lon": 10.7755,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Sfax-Thyna",
+                  "lat": 34.7179,
+                  "lon": 10.6909,
+                  "radius_m": 3000.0
+                },
+                {
+                  "name": "Enfidha-Hammamet",
+                  "lat": 36.0758,
+                  "lon": 10.4386,
+                  "radius_m": 3000.0
+                }
+              ]
+            }
+          },
+          "luggage": {
+            "enabled": false,
+            "verified": false,
+            "value": {
+              "amount_per_bag_millimes": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "price_min": 1495,
+        "price_max": 1794,
+        "breakdown": {
+          "base_fare": 900,
+          "distance_part": 595,
+          "waiting_part": 0,
+          "surcharges": [],
+          "total": 1495
+        },
+        "distance_km": 1.0,
+        "duration_min": 10.0,
+        "warnings": [
+          "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
+          "Supplément de nuit non configuré : aucun montant n'a été appliqué.",
+          "Supplément aéroport non configuré : aucun montant n'a été appliqué.",
+          "Supplément bagages non configuré : aucun montant n'a été appliqué.",
+          "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
+        ]
+      }
+    }
+  ]
+}
