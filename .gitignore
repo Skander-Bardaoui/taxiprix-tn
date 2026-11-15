@@ -37,3 +37,7 @@ desktop.ini
 # Logs and local data
 *.log
 logs/
+
+# Legacy data exports may contain personal data
+legacy-export/
+migration-archive/
