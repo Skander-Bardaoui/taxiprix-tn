@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "description": "Golden fare cases generated from the legacy Python implementation. Expected values are in integer millimes. Supplement amounts are pytest fixtures, not production tariffs.",
+  "description": "Golden fare cases generated from the pre-migration fare oracle. Expected values are in integer millimes. Supplement amounts are test fixtures, not production tariffs.",
   "source": {
-    "fare": "backend/app/services/fare.py",
-    "traffic": "backend/app/services/traffic.py",
-    "orchestration": "backend/app/services/route_estimate.py",
-    "tariffs": "backend/config/tariffs.json"
+    "fare": "pre-migration fare oracle",
+    "traffic": "pre-migration traffic oracle",
+    "orchestration": "pre-migration estimate orchestration",
+    "tariffs": "audited production tariffs"
   },
   "default_tariffs": {
     "currency": "TND",
@@ -90,7 +90,7 @@
   "cases": [
     {
       "name": "reference_10_km_off_peak",
-      "description": "Reference pytest: 10 km, 900 s at noon, current tariffs.",
+      "description": "Reference case: 10 km, 900 s at noon, current tariffs.",
       "distance_m": 10000.0,
       "duration_s": 900.0,
       "departure_time": "2026-11-16T12:00:00",
@@ -199,7 +199,7 @@
     },
     {
       "name": "reference_route_9_km_peak",
-      "description": "Mocked ORS route from the pytest suite at 07:30.",
+      "description": "Mocked ORS route at 07:30.",
       "distance_m": 9000.0,
       "duration_s": 1200.0,
       "departure_time": "2026-11-16T07:30:00",

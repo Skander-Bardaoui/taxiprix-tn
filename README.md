@@ -199,7 +199,8 @@ npx --yes deno test --allow-read supabase/functions/tests
 # Vérification de types des Edge Functions
 npx --yes deno check --node-modules-dir=auto \
   supabase/functions/estimate/index.ts \
-  supabase/functions/geocode/index.ts
+  supabase/functions/geocode/index.ts \
+  scripts/migrate_data.ts
 
 # Frontend
 cd frontend
@@ -226,7 +227,6 @@ npx supabase test db --remote
 ├── .github/workflows/ci.yml
 ├── docs/
 │   ├── DEPLOY.md
-│   ├── MIGRATION_AUDIT.md
 │   └── SETUP.md
 ├── frontend/
 │   ├── src/
@@ -253,9 +253,6 @@ npx supabase test db --remote
     ├── seed.sql
     └── tests/rls_isolation.sql
 ```
-
-Le dossier `backend/` de l'ancienne implémentation est encore présent jusqu'à sa
-suppression en phase 7. Il n'est plus appelé par l'interface ni par la CI.
 
 ## Limites connues
 

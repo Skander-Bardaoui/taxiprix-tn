@@ -1,7 +1,7 @@
 /**
  * Legacy data migration report.
  *
- * The audited FastAPI application had no database and no persisted estimates
+ * The audited previous application had no database and no persisted estimates
  * or trips, so there is nothing to import. Older exports, if they appear, are
  * archived as CSV/JSON instead of being inserted into Supabase: legacy rows
  * have no Supabase user identity, and attaching them to an arbitrary user would
@@ -63,7 +63,9 @@ async function listFiles(directory: string, prefix = ''): Promise<string[]> {
 }
 
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  const data = new Uint8Array(bytes.byteLength)
+  data.set(bytes)
+  const digest = await crypto.subtle.digest('SHA-256', data)
   return Array.from(new Uint8Array(digest))
     .map((value) => value.toString(16).padStart(2, '0'))
     .join('')
@@ -143,7 +145,7 @@ async function main(): Promise<void> {
     policy,
     note: hasLegacyExport
       ? 'Export archived. No Supabase insert was attempted because legacy users have no Supabase identity.'
-      : 'The audited FastAPI application had no database. No legacy estimates or trips exist to migrate.',
+      : 'The audited previous application had no database. No legacy estimates or trips exist to migrate.',
   }
 
   await Deno.writeTextFile(

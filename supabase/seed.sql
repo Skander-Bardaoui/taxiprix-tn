@@ -1,5 +1,5 @@
--- Active fare configuration copied from backend/config/tariffs.json.
--- Only values already present in the legacy configuration are seeded.
+-- Active fare configuration sourced from the audited production tariff.
+-- Only verified existing values are seeded.
 -- Surcharges stay disabled, unverified and without amounts.
 
 insert into public.tariffs (
