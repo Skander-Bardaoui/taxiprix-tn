@@ -118,6 +118,36 @@ frontend/
 Routes : `/` (Estimer), `/resultat`, `/historique`, `/tarifs`. Toute autre URL
 redirige vers `/`.
 
+## Logique metier Edge Functions
+
+```text
+supabase/functions/
+  _shared/
+    types.ts        # contrats TypeScript (tarifs, reponses, ORS, Supabase)
+    errors.ts       # AppError et sous-classes, messages francais, codes stables
+    cors.ts         # ALLOWED_ORIGINS sans « * », preflight 204/403
+    datetime.ts     # heure locale Tunisie UTC+1, plages traversant minuit
+    validation.ts   # body /estimate, tarifs, requete et reponse de geocodage
+    fare.ts         # estimateFare() pur, equivalent Python verifie
+    fixtures/golden_cases.json
+  tests/
+    asserts.ts helpers.ts fare_test.ts datetime_test.ts
+    validation_test.ts cors_test.ts errors_test.ts
+```
+
+Regles :
+
+- `fare.ts` est une fonction pure, sans HTTP, fichier ni acces Supabase.
+- Les calculs decimaux utilisent des `BigInt` pour reproduire exactement
+  `Decimal` + `ROUND_HALF_UP` de Python et l'arrondi demi-pair des durees.
+- Tout ajout de regle metier doit d'abord passer les 22 golden cases, puis
+  AJOUTER un test de limite. Une baisse de couverture sous 90 % sur `fare.ts`
+  bloque la phase.
+- L'heure de depart sans fuseau est lue en heure tunisienne UTC+1, sans heure
+  d'ete. Les plages de nuit peuvent traverser minuit.
+- Les montants restent des entiers de millimes. Aucune valeur de supplement non
+  verifiee n'est inventee : `enabled=false`, `verified=false`, montant `null`.
+
 ## Regles frontend
 
 - Interface 100 % francaise, y compris les erreurs et les etats vides.
@@ -282,6 +312,20 @@ npm run build
 npm run lint
 ```
 
+Depuis la racine, pour les modules partages Supabase :
+
+```bash
+npx --yes deno test --allow-read supabase/functions/tests
+npx --yes deno test --allow-read --coverage=coverage supabase/functions/tests
+npx --yes deno coverage coverage --include=".*_shared/fare\.ts"
+```
+
+Le rapport `deno coverage` echoue sous Windows avec le lanceur `npx deno`
+(`Missing transpiled source code`) meme sur un projet minimal. Sur un runner
+Linux, utiliser les commandes ci-dessus ; sinon mesurer la couverture a partir
+du JSON V8 et de la source map inline. Mesure du 2026-11-15 : 95,76 % des lignes
+executables de `fare.ts` (384/401).
+
 Le frontend attend l'API sur `http://127.0.0.1:8000` (`VITE_API_URL`). Les deux
 serveurs doivent tourner pour la recette.
 
@@ -343,6 +387,23 @@ serveurs doivent tourner pour la recette.
   tag `legacy-fastapi`, branche `migration-supabase`, audit produit et
   22 golden cases generes depuis Python. Les 97 tests pytest passent toujours ;
   FastAPI reste inchange et aucune fonctionnalite Supabase n'est encore active.
+- Phase 1 implementee : 4 tables (`tariffs`, `estimates`, `trips`,
+  `api_rate_limits`), index, contraintes, RLS, seed du tarif actif,
+  `consume_rate_limit()`, `get_user_history_stats()` et test pgTAP de 16
+  assertions. `supabase db reset` et `supabase test db` n'ont pas ete executes
+  localement : ils doivent tourner sur un projet Supabase lie (ou une machine
+  avec Docker) avant la mise en production.
+- Phase 2 terminee : `_shared/fare.ts` reproduit le calcul Python (tarif de
+  base, distance, plage, trafic, attente nulle, nuit, aeroport, bagages,
+  avertissements) avec BigInt et arrondis demi-superieur / demi-pair. 75 tests
+  Deno passent, dont les 22 golden cases, sans appel reseau. Couverture mesuree
+  de `fare.ts` : 95,76 % des lignes executables.
+- Verification du 2026-11-15 pour la phase 2 :
+  `npx --yes deno test --allow-read supabase/functions/tests` retourne
+  `75 passed | 0 failed` ; les montants et avertissements des golden cases sont
+  identiques a l'oracle Python ; les cas limites 0 distance, duree negative,
+  bagages invalides, notation scientifique, rayon aeroport et forcages sont
+  couverts.
 
 ## Consigne de maintenance
 
