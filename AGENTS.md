@@ -148,6 +148,28 @@ Regles :
 - Les montants restent des entiers de millimes. Aucune valeur de supplement non
   verifiee n'est inventee : `enabled=false`, `verified=false`, montant `null`.
 
+## Edge Functions
+
+- `GET /functions/v1/geocode?q=...` : JWT obligatoire (session anonyme acceptee),
+  120 requetes par minute et par utilisateur, cache memoire TTL 3600 s
+  (`GEOCODE_CACHE_TTL_SECONDS`), puis ORS geocoding
+  `boundary.country=TN`, `size=5`, `lang=fr`. Seuls les resultats tunisiens sont
+  renvoyes.
+- `POST /functions/v1/estimate` : JWT obligatoire, 20 requetes par minute et par
+  utilisateur, tarif actif lu dans PostgreSQL, ORS `driving-car` avec timeout de
+  10 s, calcul `estimateFare`, insertion de l'estimation avec le role de
+  service, reponse `{estimate_id, price_min, price_max, breakdown, distance_km,
+  duration_min, warnings, route_geometry}`.
+- Le controle de debit passe par `consume_rate_limit()` en service_role. Aucun
+  client ne peut lire `api_rate_limits` ni executer la fonction.
+- Secrets attendus : `ORS_API_KEY`, `ALLOWED_ORIGINS` (jamais `*`),
+  `GEOCODE_CACHE_TTL_SECONDS` (optionnel). `SUPABASE_URL`, `SUPABASE_ANON_KEY` et
+  `SUPABASE_SERVICE_ROLE_KEY` sont injectes par Supabase. Aucune cle ni aucun
+  corps de requete n'est journalise.
+- `verify_jwt = true` pour les deux fonctions dans `supabase/config.toml`.
+- Reponses d'erreur : `{detail: "message francais", code: "..."}` avec 400/401/
+  403/405/413/422/429/500/502/503/504 selon la cause.
+
 ## Regles frontend
 
 - Interface 100 % francaise, y compris les erreurs et les etats vides.
@@ -404,6 +426,15 @@ serveurs doivent tourner pour la recette.
   identiques a l'oracle Python ; les cas limites 0 distance, duree negative,
   bagages invalides, notation scientifique, rayon aeroport et forcages sont
   couverts.
+- Phase 3 terminee (verification distante en attente) : fonctions `geocode` et
+  `estimate`, clients ORS, cache TTL, limite de debit PostgreSQL, authentification
+  JWT anonyme, CORS strict, erreurs francaises et insertion service_role. 102
+  tests Deno passent avec `fetch` mocke (succes, 401, 403, 405, 429, 500, 502,
+  503, 504, payload invalide, timeout, quota). Les deux entrypoints passent
+  `deno check --node-modules-dir=auto`.
+- La recette reelle `supabase functions serve` puis Tunis Centre vers
+  aeroport Tunis-Carthage n'a pas encore ete executee localement : elle exige un
+  projet Supabase lie et `ORS_API_KEY`. Elle reste a faire avant la phase 4.
 
 ## Consigne de maintenance
 

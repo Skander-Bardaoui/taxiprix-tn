@@ -82,3 +82,21 @@ export function assertThrows(
   }
   throw new Error(`${message}: nothing was thrown`)
 }
+
+export async function assertRejects(
+  action: () => Promise<unknown>,
+  expectedClass: ErrorConstructor,
+  message = 'Expected a rejection',
+): Promise<Error> {
+  try {
+    await action()
+  } catch (error) {
+    if (!(error instanceof expectedClass)) {
+      throw new Error(
+        `${message}: expected ${expectedClass.name}, got ${String(error)}`,
+      )
+    }
+    return error
+  }
+  throw new Error(`${message}: nothing was thrown`)
+}

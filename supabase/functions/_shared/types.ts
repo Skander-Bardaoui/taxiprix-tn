@@ -3,6 +3,10 @@ export interface Coordinates {
   readonly lon: number
 }
 
+export interface UserIdentity {
+  readonly id: string
+}
+
 export interface GeocodeResult {
   readonly label: string
   readonly lat: number
