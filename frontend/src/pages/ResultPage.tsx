@@ -17,7 +17,10 @@ import { Link } from 'react-router-dom'
 
 import { Spinner } from '../components/Spinner'
 import { getErrorMessage, saveTrip } from '../services/api'
-import type { EstimateSession } from '../types/api'
+import type {
+  EstimateSession,
+  RequestedSupplements,
+} from '../types/api'
 import {
   loadEstimateSession,
   persistSavedPrice,
@@ -315,6 +318,30 @@ function SaveTripPanel({
   )
 }
 
+function requestedSupplementLabels(
+  requested: RequestedSupplements | undefined,
+): readonly string[] {
+  if (requested === undefined) {
+    return []
+  }
+
+  const labels: string[] = []
+  if (requested.night) {
+    labels.push('Nuit')
+  }
+  if (requested.airport) {
+    labels.push('Aéroport')
+  }
+  if (requested.luggage_count > 0) {
+    labels.push(
+      requested.luggage_count === 1
+        ? '1 bagage'
+        : `${requested.luggage_count} bagages`,
+    )
+  }
+  return labels
+}
+
 interface ResultContentProps {
   session: EstimateSession
 }
@@ -327,6 +354,13 @@ function ResultContent({ session }: ResultContentProps) {
     (sum, surcharge) => sum + surcharge.amount_millimes,
     0,
   )
+  const requestedSupplements = requestedSupplementLabels(
+    session.requested_supplements,
+  )
+  const requestedSupplementsLabel = requestedSupplements.join(', ')
+  const requestedSupplementsWithoutAmount =
+    requestedSupplements.length > 0 &&
+    response.breakdown.surcharges.length === 0
   const waitingConfigured = response.breakdown.waiting_part > 0
   const priceRangeLabel = `Fourchette estimée de ${formatMillimes(
     response.price_min,
@@ -490,7 +524,11 @@ function ResultContent({ session }: ResultContentProps) {
               <MetricCard
                 icon={Calculator}
                 value={
-                  surchargeTotal > 0 ? formatMillimes(surchargeTotal) : 'Aucun'
+                  surchargeTotal > 0
+                    ? formatMillimes(surchargeTotal)
+                    : requestedSupplementsWithoutAmount
+                      ? '—'
+                      : 'Aucun'
                 }
                 label="Suppléments"
               />
@@ -567,7 +605,11 @@ function ResultContent({ session }: ResultContentProps) {
                     ) : (
                       <BreakdownRow
                         label="Suppléments"
-                        detail="Aucun supplément appliqué"
+                        detail={
+                          requestedSupplementsWithoutAmount
+                            ? `Demandés : ${requestedSupplementsLabel} — non configurés dans le barème`
+                            : 'Aucun supplément appliqué'
+                        }
                         amount="—"
                       />
                     )}

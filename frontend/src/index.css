@@ -102,6 +102,18 @@
   color: var(--color-navy);
 }
 
+.leaflet-container.map-picking {
+  cursor: crosshair;
+}
+
+.leaflet-marker-draggable {
+  cursor: grab;
+}
+
+.leaflet-marker-draggable:active {
+  cursor: grabbing;
+}
+
 .map-marker {
   display: grid;
   place-items: center;

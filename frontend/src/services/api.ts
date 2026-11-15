@@ -1,4 +1,5 @@
 import type {
+  Coordinates,
   EstimateRequest,
   EstimateResponse,
   FareBreakdown,
@@ -501,6 +502,24 @@ export function searchLocations(
     query: params.toString(),
     signal,
   }).then(parseGeocodeResults)
+}
+
+export function reverseGeocode(
+  coordinates: Coordinates,
+  signal?: AbortSignal,
+): Promise<GeocodeResult | null> {
+  const params = new URLSearchParams({
+    lat: String(coordinates.lat),
+    lon: String(coordinates.lon),
+  })
+
+  return callFunction('geocode', {
+    method: 'GET',
+    query: params.toString(),
+    signal,
+  })
+    .then(parseGeocodeResults)
+    .then((results) => results[0] ?? null)
 }
 
 export function createEstimate(

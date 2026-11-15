@@ -230,6 +230,39 @@ export function parseGeocodeQuery(value: string | null): string {
   return query
 }
 
+export type GeocodeRequest =
+  | { readonly mode: 'search'; readonly query: string }
+  | { readonly mode: 'reverse'; readonly coordinates: Coordinates }
+
+export function parseGeocodeRequest(
+  params: URLSearchParams,
+): GeocodeRequest {
+  const query = params.get('q')
+  const lat = params.get('lat')
+  const lon = params.get('lon')
+
+  if (query !== null && (lat !== null || lon !== null)) {
+    throw new ValidationError(
+      'Utilisez soit « q », soit « lat » et « lon », pas les deux.',
+    )
+  }
+
+  if (query !== null) {
+    return { mode: 'search', query: parseGeocodeQuery(query) }
+  }
+
+  if (lat === null || lon === null) {
+    throw new ValidationError(
+      'Renseignez « q », ou « lat » et « lon » pour le géocodage inverse.',
+    )
+  }
+
+  return {
+    mode: 'reverse',
+    coordinates: validateCoordinates({ lat, lon }, 'point'),
+  }
+}
+
 function requireClockTime(value: unknown): string {
   if (typeof value !== 'string') {
     throw new ConfigurationError()

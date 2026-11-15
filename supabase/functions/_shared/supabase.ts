@@ -21,6 +21,7 @@ function requiredEnv(name: string): string {
   if (value === undefined || value === '') {
     throw new ConfigurationError(
       `Configuration serveur manquante : ${name}.`,
+      'server_configuration_error',
     )
   }
   return value

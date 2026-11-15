@@ -394,6 +394,87 @@ Deno.test('airport zone at the exact centre is inside its radius', () => {
   assertEquals(result.breakdown.surcharges.length, 1)
 })
 
+Deno.test('official airport supplement only applies when departing from a zone', () => {
+  const tariffs = tariffsWith({
+    surcharges: surchargesWith({
+      airport: airportConfig({
+        amount_millimes: 4500,
+        zones: [
+          {
+            name: 'Tunis-Carthage',
+            lat: 36.851,
+            lon: 10.2272,
+            radius_m: 3000,
+          },
+        ],
+      }),
+    }),
+  })
+
+  const fromAirport = estimateFare(1000, 600, tariffs, {
+    departureTime: '2026-11-16T12:00:00',
+    origin: TUNIS_CARTHAGE,
+    destination: TUNIS_CENTRE,
+  })
+  assertEquals(fromAirport.breakdown.surcharges, [
+    { label: 'Supplément aéroport (Tunis-Carthage)', amount_millimes: 4500 },
+  ])
+
+  const toAirport = estimateFare(1000, 600, tariffs, {
+    departureTime: '2026-11-16T12:00:00',
+    origin: TUNIS_CENTRE,
+    destination: TUNIS_CARTHAGE,
+  })
+  assertEquals(toAirport.breakdown.surcharges, [])
+})
+
+Deno.test('official night supplement is 50 percent from 21:00 to 05:00', () => {
+  const tariffs = tariffsWith({
+    surcharges: surchargesWith({
+      night: nightConfig({ percentage: 50, start: '21:00', end: '05:00' }),
+    }),
+  })
+  const expected = [
+    { label: 'Supplément de nuit (21:00-05:00)', amount_millimes: 2800 },
+  ]
+
+  const atStart = estimateFare(7900, 600, tariffs, {
+    departureTime: '2026-11-16T21:00:00',
+  })
+  assertEquals(atStart.breakdown.total, 8400, '5600 + 50 % = 8400')
+  assertEquals(atStart.breakdown.surcharges, expected)
+
+  const beforeStart = estimateFare(7900, 600, tariffs, {
+    departureTime: '2026-11-16T20:59:00',
+  })
+  assertEquals(beforeStart.breakdown.surcharges, [])
+
+  const beforeEnd = estimateFare(7900, 600, tariffs, {
+    departureTime: '2026-11-16T04:59:00',
+  })
+  assertEquals(beforeEnd.breakdown.surcharges, expected)
+
+  const atEnd = estimateFare(7900, 600, tariffs, {
+    departureTime: '2026-11-16T05:00:00',
+  })
+  assertEquals(atEnd.breakdown.surcharges, [])
+})
+
+Deno.test('official luggage supplement charges 1000 millimes per item', () => {
+  const tariffs = tariffsWith({
+    surcharges: surchargesWith({
+      luggage: luggageConfig({ amount_per_bag_millimes: 1000 }),
+    }),
+  })
+  const result = estimateFare(1000, 600, tariffs, {
+    departureTime: '2026-11-16T12:00:00',
+    luggageCount: 2,
+  })
+  assertEquals(result.breakdown.surcharges, [
+    { label: 'Supplément bagages (2 bagages)', amount_millimes: 2000 },
+  ])
+})
+
 Deno.test('formats luggage labels in singular and plural', () => {
   const tariffs = tariffsWith({
     surcharges: surchargesWith({

@@ -8,9 +8,12 @@ import {
   TileLayer,
   Tooltip,
   useMap,
+  useMapEvents,
 } from 'react-leaflet'
 
 import type { Coordinates } from '../types/api'
+
+export type WaypointKind = 'origin' | 'destination'
 
 const TUNIS_CENTER: [number, number] = [36.8065, 10.1815]
 
@@ -34,6 +37,33 @@ interface MapViewProps {
   route?: [number, number][]
   originLabel?: string
   destinationLabel?: string
+  picking?: WaypointKind | null
+  onMapPick?: (coordinates: Coordinates) => void
+  onMarkerMove?: (kind: WaypointKind, coordinates: Coordinates) => void
+}
+
+interface MapClickHandlerProps {
+  enabled: boolean
+  onPick: (coordinates: Coordinates) => void
+}
+
+function MapClickHandler({ enabled, onPick }: MapClickHandlerProps) {
+  useMapEvents({
+    click(event) {
+      if (!enabled) {
+        return
+      }
+      onPick({ lat: event.latlng.lat, lon: event.latlng.lng })
+    },
+  })
+
+  return null
+}
+
+function draggedCoordinates(event: L.LeafletEvent): Coordinates {
+  const marker = event.target as L.Marker
+  const position = marker.getLatLng()
+  return { lat: position.lat, lon: position.lng }
 }
 
 interface MapBoundsProps {
@@ -127,7 +157,11 @@ export function MapView({
   route,
   originLabel,
   destinationLabel,
-}: MapViewProps) {  const positions = useMemo<[number, number][]>(() => {
+  picking = null,
+  onMapPick,
+  onMarkerMove,
+}: MapViewProps) {
+  const positions = useMemo<[number, number][]>(() => {
     const nextPositions: [number, number][] = []
 
     if (origin) {
@@ -148,11 +182,26 @@ export function MapView({
   }, [route])
 
   const hasRoute = routePositions.length > 1
+  const markersDraggable = onMarkerMove !== undefined
+
+  const handleOriginDragEnd = (event: L.LeafletEvent) => {
+    onMarkerMove?.('origin', draggedCoordinates(event))
+  }
+
+  const handleDestinationDragEnd = (event: L.LeafletEvent) => {
+    onMarkerMove?.('destination', draggedCoordinates(event))
+  }
+
+  const regionLabel = picking
+    ? `Carte du trajet en Tunisie. Cliquez pour choisir ${
+        picking === 'origin' ? 'le point de départ' : 'la destination'
+      }.`
+    : 'Carte du trajet en Tunisie'
 
   return (
     <div
       role="region"
-      aria-label="Carte du trajet en Tunisie"
+      aria-label={regionLabel}
       className="relative z-0 h-full w-full overflow-hidden"
     >
       <MapContainer
@@ -160,12 +209,17 @@ export function MapView({
         zoom={12}
         zoomControl={false}
         scrollWheelZoom
-        className="h-full w-full"
+        className={`h-full w-full ${picking ? 'map-picking' : ''}`}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
+        />
+
+        <MapClickHandler
+          enabled={picking !== null && onMapPick !== undefined}
+          onPick={(coordinates) => onMapPick?.(coordinates)}
         />
 
         {hasRoute ? (
@@ -199,6 +253,8 @@ export function MapView({
             icon={originIcon}
             title={originLabel ?? 'Point de départ'}
             alt={originLabel ?? 'Point de départ'}
+            draggable={markersDraggable}
+            eventHandlers={{ dragend: handleOriginDragEnd }}
           >
             <Tooltip direction="top" offset={[0, -12]} opacity={1}>
               {originLabel ?? 'Départ'}
@@ -212,6 +268,8 @@ export function MapView({
             icon={destinationIcon}
             title={destinationLabel ?? 'Destination'}
             alt={destinationLabel ?? 'Destination'}
+            draggable={markersDraggable}
+            eventHandlers={{ dragend: handleDestinationDragEnd }}
           >
             <Tooltip direction="top" offset={[0, -14]} opacity={1}>
               {destinationLabel ?? 'Destination'}

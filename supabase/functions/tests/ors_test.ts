@@ -10,6 +10,7 @@ import {
 import {
   MAX_ROUTE_GEOMETRY_POINTS,
   ORS_GEOCODE_URL,
+  ORS_REVERSE_GEOCODE_URL,
   createOrsClient,
 } from '../_shared/ors.ts'
 import { assertEquals, assertRejects } from './asserts.ts'
@@ -79,6 +80,31 @@ Deno.test('geocodes through ORS and filters foreign results', async () => {
   ])
 })
 
+Deno.test('reverse geocodes through ORS and filters foreign results', async () => {
+  let capturedUrl = ''
+  let capturedInit: RequestInit | undefined
+  const client = createOrsClient('test-key', async (input, init) => {
+    capturedUrl = String(input)
+    capturedInit = init
+    return jsonResponse(GEOCODE_PAYLOAD)
+  })
+
+  const results = await client.reverse(TUNIS_CENTRE)
+
+  const url = new URL(capturedUrl)
+  assertEquals(url.origin + url.pathname, ORS_REVERSE_GEOCODE_URL)
+  assertEquals(url.searchParams.get('point.lat'), '36.8065')
+  assertEquals(url.searchParams.get('point.lon'), '10.1815')
+  assertEquals(url.searchParams.get('boundary.country'), 'TN')
+  assertEquals(url.searchParams.get('size'), '1')
+
+  const headers = new Headers(capturedInit?.headers)
+  assertEquals(headers.get('Authorization'), 'test-key')
+  assertEquals(results, [
+    { label: 'Tunis, Tunisie', lat: 36.8065, lon: 10.1815 },
+  ])
+})
+
 Deno.test('routes through ORS with lon-lat coordinates', async () => {
   let capturedBody = ''
   let capturedInit: RequestInit | undefined
@@ -107,15 +133,23 @@ Deno.test('routes through ORS with lon-lat coordinates', async () => {
 
 Deno.test('requires an API key for geocoding and routing', async () => {
   const client = createOrsClient(null)
-  await assertRejects(
+  const geocodeError = await assertRejects(
     () => client.geocode('Tunis'),
     ConfigurationError,
     'geocode without key',
   )
-  await assertRejects(
+  assertEquals(
+    geocodeError instanceof ConfigurationError ? geocodeError.code : '',
+    'ors_configuration_error',
+  )
+  const routeError = await assertRejects(
     () => client.route(TUNIS_CENTRE, TUNIS_CARTHAGE),
     ConfigurationError,
     'route without key',
+  )
+  assertEquals(
+    routeError instanceof ConfigurationError ? routeError.code : '',
+    'ors_configuration_error',
   )
 })
 

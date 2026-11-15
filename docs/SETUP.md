@@ -88,8 +88,10 @@ Confirmer l'application des migrations si la CLI le demande. Cette commande :
 5. charge `supabase/seed.sql`, qui insère le tarif actif officiel déjà présent
    dans l'ancienne configuration.
 
-Le seed ne contient aucun montant inventé : les frais d'attente et les trois
-suppléments restent `null`, désactivés et `verified = false`.
+Le seed ne contient aucun montant inventé : les frais d'attente restent `null`.
+Les trois suppléments sont actifs et vérifiés, d'après la décision ministérielle
+du 14 décembre 2022 : nuit +50 % de 21 h à 5 h, 4 500 millimes au départ d'une
+station d'aéroport, 1 000 millimes par bagage de plus de 10 kg.
 
 Vérifications dans **Table Editor** :
 
@@ -112,7 +114,7 @@ Pour recharger uniquement le seed sur un projet déjà migré, coller le contenu
 ```bash
 npx supabase secrets set \
   ORS_API_KEY=<cle-openrouteservice> \
-  ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+  ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174
 ```
 
 | Secret | Obligatoire | Rôle |
@@ -208,6 +210,18 @@ curl -s \
 La réponse est un tableau d'objets `{label, lat, lon}`. Les résultats hors
 Tunisie sont filtrés.
 
+Pour retrouver l'adresse d'un point choisi sur la carte :
+
+```bash
+curl -s \
+  "https://<project-ref>.supabase.co/functions/v1/geocode?lat=36.8065&lon=10.1815" \
+  -H "apikey: <anon-key>" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Le géocodage inverse renvoie au plus un résultat tunisien. Il partage la même
+limite de débit et le même cache que la recherche par texte.
+
 ### 9.4 Estimation
 
 ```bash
@@ -229,9 +243,10 @@ La réponse contient `estimate_id`, `price_min`, `price_max`, `breakdown`,
 `distance_km`, `duration_min`, `warnings` et `route_geometry`. Le prix dépend de
 l'itinéraire réel OpenRouteService et n'est donc pas une valeur fixe.
 
-Un `503` avec `upstream_authentication_failed` indique une clé ORS absente,
-invalide ou sans quota. Un `503` avec `tariff_configuration_error` indique que le
-tarif actif manque ou est invalide : vérifier le seed.
+Un `503` avec `ors_configuration_error` indique que `ORS_API_KEY` est absent. Un
+`503` avec `upstream_authentication_failed` indique une clé invalide ou sans
+quota. Un `503` avec `tariff_configuration_error` indique que le tarif actif
+manque ou est invalide : vérifier le seed.
 
 ## 10. Lancer le frontend en local
 
@@ -277,15 +292,17 @@ ou publishable.
    invisible.
 7. Supprimer une estimation : elle disparaît de l'historique et le trajet
    associé est supprimé par cascade.
-8. Vérifier `/tarifs` : la base affiche les valeurs du seed et les suppléments
-   non configurés, sans donnée inventée.
+8. Vérifier `/tarifs` : la base affiche les valeurs du seed, y compris les trois
+   suppléments vérifiés, sans donnée inventée.
 
 ## 12. Vérifier l'isolation RLS
 
-Avec le projet lié et sans Docker :
+Sur Supabase hébergé, `supabase test db --remote` utilise un rôle CLI restreint
+qui ne peut pas écrire dans `auth.users`. Exécuter le script avec le rôle
+`postgres`, sans Docker :
 
 ```bash
-npx supabase test db --remote
+npx supabase db query --remote --yes --file supabase/tests/rls_isolation.sql
 ```
 
 Le test pgTAP ouvre une transaction, crée deux utilisateurs de test, vérifie
@@ -334,7 +351,8 @@ where active = true;
 | « La connexion anonyme est désactivée » | Fournisseur anonyme inactif | Activer Anonymous dans Authentication |
 | `401` sur les Edge Functions | JWT absent ou expiré | Recharger l'application ; vérifier que `apikey` et `Authorization` sont envoyés |
 | `403` avec `forbidden` | Origine absente de `ALLOWED_ORIGINS` | Ajouter l'origine exacte, sans chemin ni `*` |
-| `503` ORS non configuré | Secret `ORS_API_KEY` absent | `npx supabase secrets set ORS_API_KEY=...` |
+| `503` `ors_configuration_error` | Secret `ORS_API_KEY` absent | `npx supabase secrets set ORS_API_KEY=...` |
+| `503` `upstream_authentication_failed` | Clé ORS invalide ou quota dépassé | Vérifier la clé et le compte OpenRouteService |
 | `503` `tariff_configuration_error` | Seed absent ou tarif invalide | Recharger `supabase/seed.sql` |
 | Aucune suggestion d'adresse | ORS indisponible, quota ou clé invalide | Vérifier les logs de la fonction `geocode` |
 | `.env` ignoré par Vite | Serveur non redémarré | Arrêter puis relancer `npm run dev` |

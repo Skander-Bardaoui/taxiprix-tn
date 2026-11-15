@@ -13,6 +13,9 @@ frontend/.vite/
 coverage/
 coverage.xml
 
+# Vercel CLI link state
+.vercel/
+
 # Editors and OS
 .vscode/
 .idea/

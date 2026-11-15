@@ -82,8 +82,13 @@ La vérification JWT doit rester active (`verify_jwt = true` dans
 Exécuter les tests RLS sur la base distante :
 
 ```bash
-npx supabase test db --remote
+npx supabase db query --remote --yes --file supabase/tests/rls_isolation.sql
 ```
+
+`supabase test db --remote` ne convient pas sur Supabase hébergé : le rôle CLI
+créé pour les tests n'a pas les droits d'écriture sur `auth.users` et `public`.
+La commande `db query` utilise le rôle `postgres` et fait échouer le test au
+premier échec grâce à `finish(true)`.
 
 Le script pgTAP travaille dans une transaction annulée à la fin. Il ne doit
 laisser aucune donnée de test.
@@ -172,6 +177,7 @@ compatible.
 - Une requête `estimate` sans `Authorization` renvoie `401`.
 - Une requête authentifiée renvoie un `estimate_id` et une fourchette.
 - `geocode?q=Tunis` renvoie des suggestions tunisiennes.
+- `geocode?lat=36.8065&lon=10.1815` renvoie une adresse tunisienne lisible.
 - Une origine non autorisée renvoie `403`.
 - Les logs ne contiennent ni clé ORS ni jeton complet.
 
@@ -179,14 +185,16 @@ compatible.
 
 1. Charger le site en production, sans erreur de console ni de session.
 2. Estimer Tunis Centre vers l'aéroport Tunis-Carthage.
-3. Vérifier le tracé, la fourchette, le détail et les avertissements.
-4. Enregistrer un prix réel à trois décimales maximum.
-5. Vérifier l'historique, la recherche, les statistiques et la suppression.
-6. Recharger `/resultat` et `/historique` directement : la réécriture SPA doit
+3. Choisir le départ et la destination sur la carte, puis déplacer un repère :
+   les adresses doivent se mettre à jour.
+4. Vérifier le tracé, la fourchette, le détail et les avertissements.
+5. Enregistrer un prix réel à trois décimales maximum.
+6. Vérifier l'historique, la recherche, les statistiques et la suppression.
+7. Recharger `/resultat` et `/historique` directement : la réécriture SPA doit
    fonctionner.
-7. Ouvrir une fenêtre privée : l'historique doit être vide et indépendant.
-8. Vérifier `/tarifs` : aucun montant inventé, suppléments non configurés
-   visibles comme tels.
+8. Ouvrir une fenêtre privée : l'historique doit être vide et indépendant.
+9. Vérifier `/tarifs` : aucun montant inventé, les trois suppléments vérifiés
+   sont visibles avec leurs valeurs officielles.
 
 ### 7.3 Accessibilité
 
@@ -248,8 +256,10 @@ risquée.
   affiche un avertissement.
 - Le prix reste principalement basé sur la distance ; les multiplicateurs de
   pointe modifient la durée affichée.
-- Les suppléments restent désactivés et sans montant tant que les valeurs
-  officielles ne sont pas vérifiées.
+- Les suppléments appliqués sont ceux de la décision du 14 décembre 2022 :
+  nuit +50 % de 21 h à 5 h, 4 500 millimes au départ d'une station d'aéroport,
+  1 000 millimes par bagage de plus de 10 kg. Les frais d'attente restent à zéro
+  tant que leur tarif officiel n'est pas renseigné.
 - Chaque navigateur possède sa session anonyme et son historique. Vider les
   données du site crée une nouvelle session et perd l'accès à l'ancien
   historique.
@@ -266,7 +276,7 @@ risquée.
 - [ ] `ORS_API_KEY` défini dans les secrets Supabase.
 - [ ] `ALLOWED_ORIGINS` limité aux origines exactes.
 - [ ] Fonctions déployées avec vérification JWT.
-- [ ] `npx supabase test db --remote` passe (18 assertions).
+- [ ] `npx supabase db query --remote --yes --file supabase/tests/rls_isolation.sql` passe (18 assertions).
 - [ ] Requête sans jeton refusée en `401`.
 - [ ] Variables `VITE_*` configurées sur l'hébergeur.
 - [ ] Réécriture SPA active sur l'hébergeur.

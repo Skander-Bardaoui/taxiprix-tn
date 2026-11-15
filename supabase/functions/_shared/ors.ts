@@ -17,9 +17,12 @@ import { parseGeocodeResults } from './validation.ts'
 
 export const ORS_TIMEOUT_MS = 10_000
 export const ORS_GEOCODE_URL = 'https://api.openrouteservice.org/geocode/search'
+export const ORS_REVERSE_GEOCODE_URL =
+  'https://api.openrouteservice.org/geocode/reverse'
 export const ORS_DIRECTIONS_URL =
   'https://api.openrouteservice.org/v2/directions/driving-car/geojson'
 export const ORS_GEOCODE_LIMIT = 5
+export const ORS_REVERSE_GEOCODE_LIMIT = 1
 export const MAX_ROUTE_GEOMETRY_POINTS = 20_000
 
 export interface RouteResult {
@@ -30,6 +33,7 @@ export interface RouteResult {
 
 export interface OrsClient {
   geocode(query: string): Promise<readonly GeocodeResult[]>
+  reverse(coordinates: Coordinates): Promise<readonly GeocodeResult[]>
   route(origin: Coordinates, destination: Coordinates): Promise<RouteResult>
 }
 
@@ -255,7 +259,10 @@ export function createOrsClient(
 
   function requireApiKey(kind: ServiceKind): string {
     if (apiKey === null) {
-      throw new ConfigurationError(MESSAGES[kind].notConfigured)
+      throw new ConfigurationError(
+        MESSAGES[kind].notConfigured,
+        'ors_configuration_error',
+      )
     }
     return apiKey
   }
@@ -267,6 +274,32 @@ export function createOrsClient(
       url.searchParams.set('text', query)
       url.searchParams.set('boundary.country', 'TN')
       url.searchParams.set('size', String(ORS_GEOCODE_LIMIT))
+      url.searchParams.set('lang', 'fr')
+
+      const payload = await requestJson(
+        url.toString(),
+        {
+          method: 'GET',
+          headers: {
+            Authorization: key,
+            Accept: 'application/geo+json, application/json',
+          },
+        },
+        'geocoding',
+        fetchImpl,
+      )
+      return parseGeocodePayload(payload, 'geocoding')
+    },
+
+    async reverse(
+      coordinates: Coordinates,
+    ): Promise<readonly GeocodeResult[]> {
+      const key = requireApiKey('geocoding')
+      const url = new URL(ORS_REVERSE_GEOCODE_URL)
+      url.searchParams.set('point.lat', String(coordinates.lat))
+      url.searchParams.set('point.lon', String(coordinates.lon))
+      url.searchParams.set('boundary.country', 'TN')
+      url.searchParams.set('size', String(ORS_REVERSE_GEOCODE_LIMIT))
       url.searchParams.set('lang', 'fr')
 
       const payload = await requestJson(

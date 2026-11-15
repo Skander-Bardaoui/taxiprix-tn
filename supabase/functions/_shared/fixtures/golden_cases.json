@@ -1643,8 +1643,8 @@
       }
     },
     {
-      "name": "airport_destination_inside_zone",
-      "description": "The destination is inside the Tunis-Carthage zone.",
+      "name": "airport_destination_inside_zone_does_not_apply",
+      "description": "The destination is inside the Tunis-Carthage zone, but the official airport supplement only applies to trips departing from the station.",
       "distance_m": 1000.0,
       "duration_s": 600.0,
       "departure_time": "2026-11-16T12:00:00",
@@ -1705,25 +1705,19 @@
         }
       },
       "expected": {
-        "price_min": 2500,
-        "price_max": 2500,
+        "price_min": 2000,
+        "price_max": 2000,
         "breakdown": {
           "base_fare": 1000,
           "distance_part": 1000,
           "waiting_part": 0,
-          "surcharges": [
-            {
-              "label": "Supplément aéroport (Tunis-Carthage)",
-              "amount_millimes": 500
-            }
-          ],
-          "total": 2500
+          "surcharges": [],
+          "total": 2000
         },
         "distance_km": 1.0,
         "duration_min": 10.0,
         "warnings": [
           "Tarif d'attente non configuré : les frais d'attente ne sont pas inclus.",
-          "Supplément non vérifié : Supplément aéroport (Tunis-Carthage).",
           "Le trafic en temps réel n'est pas disponible via OpenRouteService. Aucun multiplicateur horaire n'a été appliqué à la durée estimée."
         ]
       }

@@ -58,7 +58,7 @@ npm run preview  # prévisualisation du build
 
 | Route | Écran | Contenu |
 | --- | --- | --- |
-| `/` | Estimer | Carte OpenStreetMap, formulaire départ/destination, autocomplétion, position actuelle, inversion, lancement de l'estimation |
+| `/` | Estimer | Carte OpenStreetMap, formulaire départ/destination, autocomplétion, position actuelle, choix sur la carte, inversion, lancement de l'estimation |
 | `/resultat` | Résultat | Itinéraire tracé, fourchette de prix, distance, durée, détail repliable, avertissements, enregistrement du prix réel |
 | `/historique` | Historique | Estimations paginées, recherche par adresse, statistiques et suppression |
 | `/tarifs` | Tarifs | Tarif actif et multiplicateurs lus dans la table `tariffs` via RLS |
@@ -73,6 +73,12 @@ Toute autre URL redirige vers `/`.
 - L'autocomplétion appelle l'Edge Function `geocode` avec le JWT de la session,
   un debounce de 400 ms et l'annulation des requêtes obsolètes
   (`AbortController`).
+- La barre d'outils sous les champs propose « Carte départ », « Carte arrivée »,
+  « Ma position » et « Inverser ». Un mode de sélection sur la carte se
+  matérialise par un champ surligné et un bouton « Annuler » ; un clic sur la
+  carte place le départ ou la destination. Les deux repères peuvent aussi être
+  déplacés. L'adresse est résolue par `geocode?lat=&lon=` ; si elle est
+  introuvable, un libellé de coordonnées reste utilisable.
 - Une estimation appelle l'Edge Function `estimate` et enregistre le résultat
   dans `sessionStorage` sous la clé `taxiprix:last-estimate`.
 - Les tarifs, l'historique et les statistiques passent par PostgREST sous RLS ;
@@ -122,7 +128,11 @@ frontend/
 
 - Sans le secret `ORS_API_KEY` côté Supabase, `estimate` renvoie une erreur 503
   affichée en français.
-- Cocher un supplément dont le montant est encore `null` ne modifie pas le prix ;
-  le résultat affiche un avertissement « non configuré ».
+- Les suppléments sont ceux de la décision ministérielle du 14 décembre 2022 :
+  nuit +50 % de 21 h à 5 h, +4,500 DT au départ d'une station d'aéroport,
+  1,000 DT par bagage de plus de 10 kg. La nuit et l'aéroport sont détectés
+  automatiquement ; les cases servent à les forcer.
+- Cocher un supplément dont le montant serait remis à `null` ne modifie pas le
+  prix ; le résultat affiche alors un avertissement « non configuré ».
 - Le tracé et les prix dépendent des données OpenStreetMap et OpenRouteService.
 - Une estimation ne peut recevoir qu'un seul prix réel.

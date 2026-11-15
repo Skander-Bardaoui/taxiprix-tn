@@ -1,6 +1,13 @@
 -- Active fare configuration sourced from the audited production tariff.
--- Only verified existing values are seeded.
--- Surcharges stay disabled, unverified and without amounts.
+-- Supplement values follow the 14 December 2022 ministerial decision
+-- (Ministry of Transport, in force on 15 December 2022):
+--   night: +50 % on the meter amount for any trip between 21:00 and 05:00;
+--   airport: +4500 millimes on the meter amount for trips departing from the
+--     individual taxi station of an airport, never for trips arriving there;
+--   luggage: 1000 millimes per bulky item (over 45 cm in one dimension and
+--     over 10 kg). The app asks for the number of such items.
+-- The base distance rate stays at 47 millimes per 79 metres, as audited in
+-- the active production tariff.
 
 insert into public.tariffs (
   id,
@@ -35,15 +42,15 @@ values (
   ]$traffic$::jsonb,
   $surcharges${
     "night": {
-      "enabled": false,
-      "verified": false,
-      "value": {"percentage": null, "start": null, "end": null}
+      "enabled": true,
+      "verified": true,
+      "value": {"percentage": 50, "start": "21:00", "end": "05:00"}
     },
     "airport": {
-      "enabled": false,
-      "verified": false,
+      "enabled": true,
+      "verified": true,
       "value": {
-        "amount_millimes": null,
+        "amount_millimes": 4500,
         "zones": [
           {"name": "Tunis-Carthage", "lat": 36.8510, "lon": 10.2272, "radius_m": 3000},
           {"name": "Monastir Habib Bourguiba", "lat": 35.7581, "lon": 10.7547, "radius_m": 3000},
@@ -54,9 +61,9 @@ values (
       }
     },
     "luggage": {
-      "enabled": false,
-      "verified": false,
-      "value": {"amount_per_bag_millimes": null}
+      "enabled": true,
+      "verified": true,
+      "value": {"amount_per_bag_millimes": 1000}
     }
   }$surcharges$::jsonb
 )

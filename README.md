@@ -56,7 +56,7 @@ Supabase local ni Docker n'est nécessaire.
 npx supabase login
 npx supabase link --project-ref <project-ref>
 npx supabase db push --remote --include-seed
-npx supabase secrets set ORS_API_KEY=<cle> ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+npx supabase secrets set ORS_API_KEY=<cle> ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174
 npx supabase functions deploy geocode estimate --remote --use-api
 
 cd frontend
@@ -75,6 +75,8 @@ La mise en production est décrite dans [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 - Estimation par adresse avec autocomplétion, position GPS et inversion du
   trajet.
+- Sélection du départ et de la destination par clic sur la carte, avec repères
+  déplaçables et géocodage inverse pour obtenir une adresse lisible.
 - Carte Leaflet avec marqueurs et tracé GeoJSON.
 - Fourchette de prix, distance, durée, détail du calcul et avertissements.
 - Multiplicateurs de pointe selon l'heure locale tunisienne (UTC+1).
@@ -105,6 +107,10 @@ Recherche d'adresses en Tunisie, limitée à cinq résultats. Réponse :
   { "label": "Tunis, Tunisie", "lat": 36.8065, "lon": 10.1815 }
 ]
 ```
+
+Le même endpoint accepte `?lat=36.8065&lon=10.1815` pour le géocodage inverse.
+Il renvoie au plus un résultat tunisien, utilisé après un clic sur la carte ou
+le déplacement d'un repère.
 
 ### `POST /functions/v1/estimate`
 
@@ -209,10 +215,11 @@ npm run lint
 npm run build
 
 # RLS et contraintes sur le projet Supabase lié
-npx supabase test db --remote
+npx supabase db query --remote --yes --file supabase/tests/rls_isolation.sql
 ```
 
 - Les tests Deno n'effectuent aucun appel réseau : ORS et Supabase sont mockés.
+- Les 106 tests couvrent aussi le géocodage inverse et le cache des points.
 - Les 22 golden cases reproduisent l'oracle tarifaire historique, montant par
   montant.
 - Le test pgTAP couvre 18 assertions d'isolation, de permissions et d'unicité.
@@ -268,5 +275,5 @@ npx supabase test db --remote
   n'est proposée.
 - Une estimation ne peut recevoir qu'un seul prix réel.
 - La CI ne teste pas la base distante, l'interface dans un navigateur ni
-  l'accessibilité : `supabase test db --remote` et l'audit axe restent manuels.
+  l'accessibilité : les tests RLS distants et l'audit axe restent manuels.
 - Les fonctions Edge peuvent subir un démarrage à froid.

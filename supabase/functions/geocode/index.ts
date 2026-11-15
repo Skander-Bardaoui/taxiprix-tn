@@ -3,10 +3,12 @@ import {
   createGeocodeCache,
   DEFAULT_CACHE_TTL_SECONDS,
   normalizeCacheKey,
+  normalizeReverseCacheKey,
 } from '../_shared/geocode_cache.ts'
 import { errorResponse } from '../_shared/http.ts'
 import { createOrsClient } from '../_shared/ors.ts'
 import { authenticateRequest, checkRateLimit } from '../_shared/supabase.ts'
+import type { Coordinates } from '../_shared/types.ts'
 import { createGeocodeHandler } from './handler.ts'
 
 function cacheTtlSeconds(): number {
@@ -34,6 +36,17 @@ async function search(query: string) {
   return results
 }
 
+async function reverse(coordinates: Coordinates) {
+  const key = normalizeReverseCacheKey(coordinates)
+  const cached = cache.get(key)
+  if (cached !== null) {
+    return cached
+  }
+  const results = await ors.reverse(coordinates)
+  cache.set(key, results)
+  return results
+}
+
 Deno.serve(async (request: Request): Promise<Response> => {
   try {
     const allowedOrigins = parseAllowedOrigins(
@@ -43,6 +56,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
       authenticate: authenticateRequest,
       consumeRateLimit: checkRateLimit,
       search,
+      reverse,
       allowedOrigins,
     })
     return await handler(request)

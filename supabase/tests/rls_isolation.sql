@@ -1,11 +1,12 @@
--- Run with: supabase test db --remote (linked hosted project) or supabase test db
--- against a local stack. The whole script runs in a transaction and rolls back.
+-- Run with: npx supabase db query --remote --yes --file supabase/tests/rls_isolation.sql
+-- or supabase test db against a local stack. The whole script runs in a
+-- transaction and rolls back.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(18);
+select extensions.plan(18);
 
 insert into auth.users (
   id,
@@ -136,25 +137,25 @@ set local role authenticated;
 set local request.jwt.claims =
   '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
 
-select is(
+select extensions.is(
   (select count(*) from public.tariffs),
   1::bigint,
   'A can read the public active tariffs'
 );
 
-select is(
+select extensions.is(
   (select count(*) from public.tariffs where active = false),
   0::bigint,
   'A cannot read inactive tariffs'
 );
 
-select is(
+select extensions.is(
   (select count(*) from public.estimates),
   1::bigint,
   'A sees exactly their own estimate'
 );
 
-select is(
+select extensions.is(
   (
     select count(*)
     from public.estimates
@@ -164,21 +165,19 @@ select is(
   'A cannot see B estimates'
 );
 
-select is(
-  (
-    with deleted as (
-      delete from public.estimates
-      where id = 'bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb'
-      returning 1
-    )
-    select count(*) from deleted
-  ),
+with deleted as (
+  delete from public.estimates
+  where id = 'bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb'
+  returning 1
+)
+select extensions.is(
+  (select count(*) from deleted),
   0::bigint,
   'A cannot delete B estimates'
 );
 
 reset role;
-select is(
+select extensions.is(
   (
     select count(*)
     from public.estimates
@@ -191,7 +190,7 @@ set local role authenticated;
 set local request.jwt.claims =
   '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
 
-select throws_ok(
+select extensions.throws_ok(
   $$update public.estimates
     set price_min = 1
     where id = 'bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb'$$,
@@ -200,7 +199,7 @@ select throws_ok(
   'A cannot update B estimates'
 );
 
-select throws_ok(
+select extensions.throws_ok(
   $$insert into public.estimates (
       user_id, origin_lat, origin_lon, dest_lat, dest_lon,
       distance_m, duration_s, price_min, price_max,
@@ -216,7 +215,7 @@ select throws_ok(
   'A cannot insert an estimate directly'
 );
 
-select throws_ok(
+select extensions.throws_ok(
   $$insert into public.tariffs (
       active, last_update, base_fare_millimes, step_millimes,
       step_meters, range_factor_min, range_factor_max, surcharges
@@ -228,26 +227,24 @@ select throws_ok(
   'A cannot write tariffs'
 );
 
-select is(
+select extensions.is(
   (select count(*) from public.trips),
   0::bigint,
   'A cannot see B trips'
 );
 
-select is(
-  (
-    with deleted as (
-      delete from public.trips
-      where id = 'bbbbbbbb-3333-4333-8333-bbbbbbbbbbbb'
-      returning 1
-    )
-    select count(*) from deleted
-  ),
+with deleted as (
+  delete from public.trips
+  where id = 'bbbbbbbb-3333-4333-8333-bbbbbbbbbbbb'
+  returning 1
+)
+select extensions.is(
+  (select count(*) from deleted),
   0::bigint,
   'A cannot delete B trips'
 );
 
-select throws_ok(
+select extensions.throws_ok(
   $$insert into public.trips (
       estimate_id, user_id, actual_price_millimes
     ) values (
@@ -260,7 +257,7 @@ select throws_ok(
   'A cannot attach a trip to B estimate'
 );
 
-select lives_ok(
+select extensions.lives_ok(
   $$insert into public.trips (
       estimate_id,
       actual_price_millimes,
@@ -275,7 +272,7 @@ select lives_ok(
   'A can save a trip for their own estimate'
 );
 
-select throws_ok(
+select extensions.throws_ok(
   $$insert into public.trips (
       estimate_id,
       actual_price_millimes
@@ -288,20 +285,20 @@ select throws_ok(
   'A cannot save two trips for the same estimate'
 );
 
-select is(
+select extensions.is(
   (select count(*) from public.trips),
   1::bigint,
   'A sees only their own trip'
 );
 
-select throws_ok(
+select extensions.throws_ok(
   'select * from public.api_rate_limits',
   '42501',
   null,
   'A cannot read rate-limit counters'
 );
 
-select throws_ok(
+select extensions.throws_ok(
   $$select public.consume_rate_limit(
       'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
       'geocode',
@@ -313,7 +310,7 @@ select throws_ok(
   'A cannot execute the rate-limit function'
 );
 
-select is(
+select extensions.is(
   (
     select row(
       estimates_count,
@@ -325,5 +322,6 @@ select is(
   'A history stats include only their rows'
 );
 
-select * from finish();
+reset role;
+select * from extensions.finish(true);
 rollback;

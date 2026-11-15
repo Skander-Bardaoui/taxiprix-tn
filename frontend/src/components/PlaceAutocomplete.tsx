@@ -1,4 +1,9 @@
-import { CheckCircle2, LocateFixed, MapPin, SearchX } from 'lucide-react'
+import {
+  CheckCircle2,
+  MapPin,
+  MapPinned,
+  SearchX,
+} from 'lucide-react'
 import { useState } from 'react'
 import type { FocusEvent, KeyboardEvent } from 'react'
 
@@ -17,8 +22,8 @@ interface PlaceAutocompleteProps {
   placeholder: string
   onChange: (value: string) => void
   onSelect: (place: GeocodeResult) => void
-  onUseCurrentLocation?: () => void
   isLocating?: boolean
+  isPickingOnMap?: boolean
 }
 
 export function PlaceAutocomplete({
@@ -30,8 +35,8 @@ export function PlaceAutocomplete({
   placeholder,
   onChange,
   onSelect,
-  onUseCurrentLocation,
   isLocating = false,
+  isPickingOnMap = false,
 }: PlaceAutocompleteProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
@@ -110,7 +115,11 @@ export function PlaceAutocomplete({
 
   return (
     <div className="relative" onBlur={handleBlur}>
-      <div className="flex min-h-[54px] items-center gap-3 rounded-xl bg-white px-3 shadow-[0_1px_3px_rgba(26,34,56,0.05)] ring-1 ring-transparent transition-shadow focus-within:ring-2 focus-within:ring-navy">
+      <div
+        className={`flex min-h-[54px] items-center gap-3 rounded-xl bg-white px-3 shadow-[0_1px_3px_rgba(26,34,56,0.05)] transition-shadow focus-within:ring-2 focus-within:ring-navy ${
+          isPickingOnMap ? 'ring-2 ring-navy' : 'ring-1 ring-transparent'
+        }`}
+      >
         <span
           aria-hidden="true"
           className={`h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white ${
@@ -128,7 +137,17 @@ export function PlaceAutocomplete({
             >
               {label}
             </label>
-            {selectedPlace ? (
+            {isPickingOnMap ? (
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#8a6500]">
+                <MapPinned aria-hidden="true" size={11} />
+                Sur la carte
+              </span>
+            ) : isLocating ? (
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-muted">
+                <Spinner size={11} />
+                Localisation…
+              </span>
+            ) : selectedPlace ? (
               <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-700">
                 <CheckCircle2 aria-hidden="true" size={11} />
                 Sélectionnée
@@ -156,22 +175,6 @@ export function PlaceAutocomplete({
           />
         </div>
 
-        {onUseCurrentLocation ? (
-          <button
-            type="button"
-            onClick={onUseCurrentLocation}
-            disabled={isLocating}
-            aria-label="Utiliser ma position actuelle comme point de départ"
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-soft px-2.5 text-xs font-bold text-navy transition-colors hover:bg-soft-high disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2"
-          >
-            {isLocating ? (
-              <Spinner size={15} />
-            ) : (
-              <LocateFixed aria-hidden="true" size={15} />
-            )}
-            <span className="hidden sm:inline">GPS</span>
-          </button>
-        ) : null}
       </div>
 
       {showDropdown ? (

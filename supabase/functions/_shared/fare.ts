@@ -236,14 +236,16 @@ function haversineDistanceM(
 
 function findAirportZone(
   origin: Coordinates | null,
-  destination: Coordinates | null,
   zones: readonly AirportZone[],
 ): AirportZone | null {
+  if (origin === null) {
+    return null
+  }
   for (const zone of zones) {
-    for (const point of [origin, destination]) {
-      if (point !== null && haversineDistanceM(point, zone.lat, zone.lon) <= zone.radius_m) {
-        return zone
-      }
+    if (
+      haversineDistanceM(origin, zone.lat, zone.lon) <= zone.radius_m
+    ) {
+      return zone
     }
   }
   return null
@@ -317,10 +319,9 @@ interface AirportResult {
 function calculateAirportSurcharge(
   config: Tariffs['surcharges']['airport'],
   origin: Coordinates | null,
-  destination: Coordinates | null,
   force: boolean | null,
 ): AirportResult {
-  const zone = findAirportZone(origin, destination, config.value.zones)
+  const zone = findAirportZone(origin, config.value.zones)
   const applies = force ?? (zone !== null)
 
   if (!applies) {
@@ -464,7 +465,6 @@ export function estimateFare(
   const airport = calculateAirportSurcharge(
     tariffs.surcharges.airport,
     options.origin ?? null,
-    options.destination ?? null,
     options.forceAirportSurcharge ?? null,
   )
   if (airport.surcharge !== null) {

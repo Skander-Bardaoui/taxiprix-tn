@@ -98,8 +98,11 @@ export class UpstreamAuthenticationError extends AppError {
 }
 
 export class ConfigurationError extends AppError {
-  constructor(message = 'Configuration tarifaire indisponible.') {
-    super(503, 'tariff_configuration_error', message)
+  constructor(
+    message = 'Configuration tarifaire indisponible.',
+    code = 'tariff_configuration_error',
+  ) {
+    super(503, code, message)
   }
 }
 

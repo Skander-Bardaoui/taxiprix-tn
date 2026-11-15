@@ -1,6 +1,7 @@
 import {
   createGeocodeCache,
   normalizeCacheKey,
+  normalizeReverseCacheKey,
 } from '../_shared/geocode_cache.ts'
 import { assertEquals } from './asserts.ts'
 
@@ -9,6 +10,10 @@ const TUNIS = [{ label: 'Tunis', lat: 36.8065, lon: 10.1815 }]
 Deno.test('normalizes cache keys', () => {
   assertEquals(normalizeCacheKey('  Tunis  '), 'tunis')
   assertEquals(normalizeCacheKey('LA MARSA'), 'la marsa')
+  assertEquals(
+    normalizeReverseCacheKey({ lat: 36.8065123, lon: 10.1814987 }),
+    'reverse:36.80651:10.18150',
+  )
 })
 
 Deno.test('caches results until the TTL expires', () => {

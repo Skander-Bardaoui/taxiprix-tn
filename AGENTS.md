@@ -54,7 +54,7 @@ supabase/
     20261115171000_server_functions.sql
     20261115172000_unique_trip_per_estimate.sql
     20261115173000_audit_hardening.sql
-  seed.sql                       # tarif actif officiel, supplements inactifs
+  seed.sql                       # tarif actif officiel, supplements verifies
   functions/
     _shared/
       types.ts                   # contrats TypeScript
@@ -63,7 +63,7 @@ supabase/
       datetime.ts                # Tunisie UTC+1, plages traversant minuit
       validation.ts              # body /estimate, tarifs, geocodage
       fare.ts                    # estimateFare() pur avec BigInt
-      ors.ts                     # geocodage et routage OpenRouteService
+      ors.ts                     # geocodage, geocodage inverse et routage
       geocode_cache.ts           # cache memoire TTL
       http.ts                    # JSON, taille, methodes, en-tetes
       records.ts
@@ -71,7 +71,7 @@ supabase/
       fixtures/golden_cases.json # 22 cas de reference
     geocode/handler.ts + index.ts
     estimate/handler.ts + index.ts
-    tests/                       # 102 tests Deno sans reseau
+    tests/                       # 109 tests Deno sans reseau
   tests/rls_isolation.sql        # 18 assertions pgTAP
 ```
 
@@ -95,6 +95,10 @@ invisibles des clients.
   et par utilisateur, cache memoire TTL 3600 s
   (`GEOCODE_CACHE_TTL_SECONDS`), puis ORS Geocoding avec
   `boundary.country=TN`, `size=5`. Seuls les resultats tunisiens sont renvoyes.
+- `GET /functions/v1/geocode?lat=...&lon=...` : meme authentification, meme
+  limite et meme cache, puis ORS Reverse Geocoding avec
+  `boundary.country=TN`, `size=1`. Cet appel fournit le libelle lisible d'un
+  point choisi ou deplace sur la carte.
 - `POST /functions/v1/estimate` : JWT obligatoire, 20 requetes par minute et par
   utilisateur, tarif actif lu dans PostgreSQL, ORS `driving-car` avec timeout de
   10 s, calcul `estimateFare`, insertion de l'estimation avec le role de
@@ -128,8 +132,16 @@ invisibles des clients.
 - Tout ajout de regle metier doit d'abord passer les 22 golden cases, puis
   AJOUTER un test de limite.
 - L'attente reste a zero tant que son tarif officiel n'est pas renseigne.
-- Les supplements nuit, aeroport et bagages restent desactives, non verifies et
-  sans montant. Un forcage ne peut jamais appliquer un montant absent.
+- Les trois supplements sont actifs et verifies dans `seed.sql`, d'apres la
+  decision ministerielle du 14 decembre 2022 :
+  - nuit : `50` % du montant du compteur, de `21:00` a `05:00`, debut inclusif
+    et fin exclusive ;
+  - aeroport : `4500` millimes ajoutes au compteur, uniquement pour une course
+    qui part d'une station d'aeroport (detection sur le depart seul) ;
+  - bagages : `1000` millimes par bagage volumineux (plus de 45 cm dans une
+    dimension et plus de 10 kg).
+- Un forcage ne peut jamais appliquer un montant absent : sans montant officiel,
+  le supplement reste sans effet et produit seulement un avertissement.
 - Le prix depend de la distance ; le multiplicateur de pointe modifie la duree
   affichee, pas directement le prix.
 
@@ -144,8 +156,8 @@ frontend/
       BottomNav.tsx        # navigation mobile (Estimer, Tarifs, Historique)
       AppFooter.tsx        # pied de page bureau, attributions OSM/ORS
       Logo.tsx
-      MapView.tsx          # Leaflet, tuiles OSM, marqueurs, trace, controles
-      PlaceAutocomplete.tsx# combobox ARIA, debounce 400 ms, position GPS
+      MapView.tsx          # Leaflet, tuiles OSM, clic et reperes deplacables
+      PlaceAutocomplete.tsx# combobox ARIA et debounce 400 ms
       ErrorAlert.tsx       # erreur francaise avec reessai optionnel
       Spinner.tsx
       Skeleton.tsx
@@ -155,7 +167,7 @@ frontend/
       useSession.ts        # session anonyme Supabase, persistance, expiration
       useTariffs.ts
     pages/
-      EstimatePage.tsx     # carte, formulaire, forcage des supplements
+      EstimatePage.tsx     # carte, formulaire, barre carte/GPS, supplements
       ResultPage.tsx       # carte, detail et enregistrement du prix reel
       HistoryPage.tsx      # estimations paginees, recherche, statistiques
       TariffsPage.tsx      # tarif actif lu dans la table Supabase
@@ -193,6 +205,14 @@ redirige vers `/`.
   WCAG 2.1 AA. Audit axe obligatoire apres toute modification d'ecran.
 - L'autocompletion appelle l'Edge Function `geocode` avec le JWT de la session
   anonyme.
+- Le depart et la destination peuvent etre choisis par clic sur la carte ou par
+  deplacement de leur repere. Le libelle est resolu par le geocodage inverse
+  `geocode?lat=&lon=`; si l'adresse est introuvable, les coordonnees restent
+  utilisables avec un libelle de repli.
+- Le mode de selection sur la carte est explicite par champ, annulable, et ne
+  remplace jamais une adresse sans action de l'utilisateur. Les actions carte,
+  GPS et inversion vivent dans une barre sous les champs, avec des libelles
+  visibles et des etats actifs ou de chargement explicites.
 - Les montants restent en millimes entiers dans l'API et les types ; seul
   `utils/format.ts` produit `6,850 DT`. La fourchette est arrondie a 0,1 DT.
 - Le dernier resultat vit dans `sessionStorage` (`taxiprix:last-estimate`). Le
@@ -207,6 +227,9 @@ redirige vers `/`.
 - Leaflet et `react-leaflet` sont charges a la demande.
 - Aucune donnee fictive : l'ecran Tarifs affiche la table `tariffs` telle quelle
   et l'historique ne contient que les estimations reellement creees.
+- Un supplement demande sans montant officiel s'affiche comme « demande mais non
+  configure » et n'ajoute aucun montant ; il ne doit jamais etre presente comme
+  applique.
 
 ## Services externes
 
@@ -245,14 +268,16 @@ npm ci
 npm run lint
 npm run build
 
-# Sur le projet Supabase lie
-npx supabase test db --remote
+# Sur le projet Supabase heberge
+npx supabase db query --remote --yes --file supabase/tests/rls_isolation.sql
 ```
 
-- 102 tests Deno couvrent le calcul, les golden cases, la validation, les
-  erreurs, le cache, CORS, ORS mocke et les handlers.
+- 109 tests Deno couvrent le calcul, les golden cases, la validation, les
+  erreurs, le cache, CORS, ORS mocke, le geocodage inverse et les handlers.
 - 18 assertions pgTAP couvrent l'isolation, les permissions et l'unicite du
-  trajet.
+  trajet. Sur Supabase heberge, `supabase test db --remote` ne convient pas : le
+  role CLI cree pour les tests n'a pas les droits d'ecriture sur `auth.users` et
+  `public`.
 - `.github/workflows/ci.yml` execute lint, build, `deno check` et les tests sans
   Docker ni secret.
 - La CI ne teste pas la base distante, le navigateur ni l'accessibilite.
@@ -278,7 +303,7 @@ npx supabase db push --remote --include-seed
 npx supabase secrets set ORS_API_KEY=<cle> ALLOWED_ORIGINS=<origine>
 npx supabase functions deploy geocode estimate --remote --use-api
 npx supabase functions list --remote
-npx supabase test db --remote
+npx supabase db query --remote --yes --file supabase/tests/rls_isolation.sql
 ```
 
 Documentation : `docs/SETUP.md` pour l'installation, `docs/DEPLOY.md` pour la
@@ -294,24 +319,61 @@ production. Les deux procedures n'exigent ni Docker ni Supabase local.
   `supabase/`, `docs/`, `scripts/` et les maquettes. Aucune implementation
   serveur concurrente n'est presente.
 - Verification locale du 2026-11-15 :
-  - 102 tests Deno passent sans appel reseau ;
+  - 109 tests Deno passent sans appel reseau ;
   - `deno check` passe sur les deux entrypoints, les tests et le script
     d'archive ;
   - `npm run lint` retourne 0 avertissement et 0 erreur ;
   - `npm run build` passe (TypeScript strict + Vite) ;
-  - le bundle initial est de 569 kB (162 kB gzip), la carte etant dans un chunk
-    separe de 157 kB.
-- Verification distante encore a faire avec le projet Supabase de l'utilisateur :
-  - `supabase test db --remote` doit retourner 18 assertions reussies ;
-  - le parcours reel Tunis Centre vers aeroport Tunis-Carthage exige
-    `ORS_API_KEY` ;
+  - le bundle initial est de 574 kB (163 kB gzip), la carte etant dans un chunk
+    separe de 158 kB.
+  - le parcours carte a ete verifie dans Chromium headless en 1280x900 et
+    390x844 : clic pour le depart et la destination, geocodage inverse,
+    deplacement du repere et absence d'erreur console.
+  - le formulaire d'estimation utilise des champs pleine largeur et une barre
+    d'outils Carte/GPS/Inverser ; les etats initial, selection carte et
+    localisation GPS passent axe sans violation WCAG 2.1 AA en 1280x900 et
+    390x844.
+  - le formulaire a ete compacte sur telephone le 2026-11-15 : carte limitee a
+    `32dvh` (230 a 320 px), suppléments sur une seule ligne, badge masque sur
+    mobile et marges sures iOS ; en 390x844 la page passe de 1323 a 1148 px ;
+- Projet Supabase heberge configure le 2026-11-15 :
+  - 4 migrations et le seed sont appliques ;
+  - la connexion anonyme est active ;
+  - `ALLOWED_ORIGINS` accepte les origines Vite locales `5173` et `5174` ;
+  - `geocode` et `estimate` sont deployees et actives ;
+  - `ORS_API_KEY` est defini cote secrets Supabase ;
+  - le geocodage reel renvoie 5 resultats pour Tunis Centre et pour
+    l'aeroport Tunis-Carthage ;
+  - le geocodage inverse reel renvoie un libelle tunisien pour
+    `lat=36.8065&lon=10.1815`, utilise par le choix des points sur la carte ;
+  - une estimation reelle Tunis Centre vers aeroport Tunis-Carthage renvoie
+    `5878` a `7054` millimes pour `8.367` km et `12.27` min, avec 136 points de
+    trace, et la ligne est persistee dans `estimates` ;
+  - le seed mis a jour le 2026-11-15 applique les trois supplements verifies ;
+    une estimation reelle de nuit (`23:00`) au depart de la zone
+    Tunis-Carthage avec deux bagages ajoute `4451` millimes de nuit, `4500`
+    d'aeroport et `2000` de bagages ;
+  - les fonctions ont ete redeployees le 2026-11-15 : une course vers la zone
+    aeroport ne declenche plus le supplement, une course qui en part le
+    declenche toujours ;
+  - les 18 assertions RLS passent via `db query`, sans Docker ;
+  - le test pgTAP qualifie `extensions.plan/is/throws_ok/finish`, utilise des
+    CTE de premier niveau pour les `DELETE ... RETURNING` et echoue au premier
+    echec via `finish(true)`.
+- Etat restant a finaliser :
   - l'audit axe des quatre ecrans reste manuel ;
-  - la CI n'a pas encore tourne sur GitHub.
+  - la CI n'a pas encore tourne sur GitHub ;
+  - le domaine Vercel doit etre ajoute a `ALLOWED_ORIGINS` apres deploiement ;
+  - la recette navigateur doit encore couvrir l'enregistrement du prix reel et
+    la suppression depuis l'interface.
 - L'historique est fonctionnel : estimations paginees, recherche par adresse,
   statistiques et suppression. Un seul prix reel par estimation.
-- Les frais d'attente et les trois supplements restent a zero tant que leurs
-  montants officiels ne sont pas verifies et renseignes. Les zones aeroport et
-  leurs rayons sont deja modifiables.
+- Les frais d'attente restent a zero tant que leur tarif officiel n'est pas
+  renseigne. Les trois supplements sont appliques avec les valeurs verifiees
+  ci-dessus ; les zones aeroport et leurs rayons restent modifiables en base.
+- Le texte officiel du 14 decembre 2022 indique `46` millimes par `79` metres,
+  alors que le tarif actif audite utilise `47`. Le projet conserve `47` tant que
+  la difference n'est pas arbitree : les 22 golden cases reposent dessus.
 - Chaque navigateur possede une session anonyme et un historique isoles. Vider
   les donnees du site cree une nouvelle session et perd l'acces a l'ancien
   historique.

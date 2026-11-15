@@ -1,4 +1,4 @@
-import type { GeocodeResult } from './types.ts'
+import type { Coordinates, GeocodeResult } from './types.ts'
 
 interface CacheEntry {
   readonly expiresAt: number
@@ -15,6 +15,10 @@ export const DEFAULT_CACHE_MAX_ENTRIES = 256
 
 export function normalizeCacheKey(query: string): string {
   return query.trim().toLocaleLowerCase('fr-FR')
+}
+
+export function normalizeReverseCacheKey(coordinates: Coordinates): string {
+  return `reverse:${coordinates.lat.toFixed(5)}:${coordinates.lon.toFixed(5)}`
 }
 
 export function createGeocodeCache(

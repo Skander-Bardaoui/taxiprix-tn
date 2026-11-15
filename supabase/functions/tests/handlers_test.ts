@@ -67,6 +67,19 @@ function geocodeRequest(
   )
 }
 
+function reverseGeocodeRequest(
+  lat = 36.8065,
+  lon = 10.1815,
+  method = 'GET',
+  headers: Record<string, string> = {},
+): Request {
+  return withHeaders(
+    method,
+    `https://functions.test/geocode?lat=${lat}&lon=${lon}`,
+    headers,
+  )
+}
+
 function estimateRequest(
   body: unknown,
   method = 'POST',
@@ -92,6 +105,9 @@ function geocodeDependencies(
     consumeRateLimit: async () => true,
     search: async () => [
       { label: 'Tunis, Tunisie', lat: 36.8065, lon: 10.1815 },
+    ],
+    reverse: async () => [
+      { label: 'Avenue Habib Bourguiba, Tunis', lat: 36.8065, lon: 10.1815 },
     ],
     allowedOrigins: ALLOWED,
     ...overrides,
@@ -141,6 +157,55 @@ Deno.test('geocode returns results for authenticated users', async () => {
   ])
   assertEquals(receivedAction, 'geocode')
   assertEquals(receivedLimit, 120)
+})
+
+Deno.test('geocode reverse resolves a map point', async () => {
+  let received: unknown = null
+  const handler = createGeocodeHandler(
+    geocodeDependencies({
+      reverse: async (coordinates) => {
+        received = coordinates
+        return [
+          {
+            label: 'Avenue Habib Bourguiba, Tunis',
+            lat: coordinates.lat,
+            lon: coordinates.lon,
+          },
+        ]
+      },
+    }),
+  )
+
+  const response = await handler(reverseGeocodeRequest())
+  assertEquals(response.status, 200)
+  assertEquals(received, { lat: 36.8065, lon: 10.1815 })
+  assertEquals(await response.json(), [
+    {
+      label: 'Avenue Habib Bourguiba, Tunis',
+      lat: 36.8065,
+      lon: 10.1815,
+    },
+  ])
+})
+
+Deno.test('geocode rejects ambiguous or incomplete reverse parameters', async () => {
+  const handler = createGeocodeHandler(geocodeDependencies())
+
+  const ambiguous = await handler(
+    withHeaders(
+      'GET',
+      'https://functions.test/geocode?q=Tunis&lat=36.8065&lon=10.1815',
+    ),
+  )
+  assertEquals(ambiguous.status, 422)
+
+  const incomplete = await handler(
+    withHeaders('GET', 'https://functions.test/geocode?lat=36.8065'),
+  )
+  assertEquals(incomplete.status, 422)
+
+  const outside = await handler(reverseGeocodeRequest(48.8566, 2.3522))
+  assertEquals(outside.status, 422)
 })
 
 Deno.test('geocode rejects missing authentication', async () => {

@@ -7,6 +7,7 @@ import {
   MAX_LABEL_LENGTH,
   parseEstimateRequest,
   parseGeocodeQuery,
+  parseGeocodeRequest,
   parseGeocodeResults,
   parseTariffs,
   validateCoordinates,
@@ -152,6 +153,38 @@ Deno.test('validates geocode queries', () => {
   assertThrows(() => parseGeocodeQuery(''), ValidationError)
   assertThrows(() => parseGeocodeQuery('a'), ValidationError)
   assertThrows(() => parseGeocodeQuery('x'.repeat(201)), ValidationError)
+})
+
+Deno.test('parses search and reverse geocode requests', () => {
+  assertEquals(
+    parseGeocodeRequest(new URLSearchParams({ q: ' Tunis ' })),
+    { mode: 'search', query: 'Tunis' },
+  )
+  assertEquals(
+    parseGeocodeRequest(
+      new URLSearchParams({ lat: '36.8065', lon: '10.1815' }),
+    ),
+    { mode: 'reverse', coordinates: { lat: 36.8065, lon: 10.1815 } },
+  )
+
+  assertThrows(
+    () =>
+      parseGeocodeRequest(
+        new URLSearchParams({ q: 'Tunis', lat: '36.8065', lon: '10.1815' }),
+      ),
+    ValidationError,
+  )
+  assertThrows(
+    () => parseGeocodeRequest(new URLSearchParams({ lat: '36.8065' })),
+    ValidationError,
+  )
+  assertThrows(
+    () =>
+      parseGeocodeRequest(
+        new URLSearchParams({ lat: '48.8566', lon: '2.3522' }),
+      ),
+    ValidationError,
+  )
 })
 
 Deno.test('parses the production tariffs fixture', () => {

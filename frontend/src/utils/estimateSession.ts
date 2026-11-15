@@ -1,6 +1,7 @@
 import type {
   EstimateResponse,
   EstimateSession,
+  RequestedSupplements,
   SelectedPlace,
 } from '../types/api'
 
@@ -18,6 +19,19 @@ function isSelectedPlace(value: unknown): value is SelectedPlace {
     Number.isFinite(value.lat) &&
     typeof value.lon === 'number' &&
     Number.isFinite(value.lon)
+  )
+}
+
+function isRequestedSupplements(
+  value: unknown,
+): value is RequestedSupplements {
+  return (
+    isRecord(value) &&
+    typeof value.night === 'boolean' &&
+    typeof value.airport === 'boolean' &&
+    typeof value.luggage_count === 'number' &&
+    Number.isInteger(value.luggage_count) &&
+    value.luggage_count >= 0
   )
 }
 
@@ -73,7 +87,9 @@ export function loadEstimateSession(): EstimateSession | null {
       (value.saved_price_millimes === undefined ||
         value.saved_price_millimes === null ||
         (typeof value.saved_price_millimes === 'number' &&
-          Number.isFinite(value.saved_price_millimes)))
+          Number.isFinite(value.saved_price_millimes))) &&
+      (value.requested_supplements === undefined ||
+        isRequestedSupplements(value.requested_supplements))
     ) {
       return value as unknown as EstimateSession
     }

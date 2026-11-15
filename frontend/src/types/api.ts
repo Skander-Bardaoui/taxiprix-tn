@@ -108,12 +108,19 @@ export interface EstimateRequest {
   dest_label?: string
 }
 
+export interface RequestedSupplements {
+  night: boolean
+  airport: boolean
+  luggage_count: number
+}
+
 export interface EstimateSession {
   response: EstimateResponse
   origin: SelectedPlace
   destination: SelectedPlace
   requested_at: string
   saved_price_millimes?: number | null
+  requested_supplements?: RequestedSupplements
 }
 
 export interface TripRecord {

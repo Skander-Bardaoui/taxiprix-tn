@@ -26,7 +26,10 @@ export function AppShell() {
         Aller au contenu principal
       </a>
       <AppHeader />
-      <main id="main-content" className="flex-1 pt-16 pb-20 lg:pt-0 lg:pb-0">
+      <main
+        id="main-content"
+        className="flex-1 pt-[calc(4rem_+_env(safe-area-inset-top))] pb-[calc(5rem_+_env(safe-area-inset-bottom))] lg:pt-0 lg:pb-0"
+      >
         {isSessionBlocked ? (
           <div className="mx-auto w-full max-w-[1440px] px-4 py-6 lg:px-8 lg:py-10">
             <ErrorAlert

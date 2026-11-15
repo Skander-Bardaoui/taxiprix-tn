@@ -1,8 +1,12 @@
 import { assertOriginAllowed, preflightResponse } from '../_shared/cors.ts'
 import { RateLimitError } from '../_shared/errors.ts'
 import { errorResponse, jsonResponse, requireMethod } from '../_shared/http.ts'
-import type { GeocodeResult, UserIdentity } from '../_shared/types.ts'
-import { parseGeocodeQuery } from '../_shared/validation.ts'
+import type {
+  Coordinates,
+  GeocodeResult,
+  UserIdentity,
+} from '../_shared/types.ts'
+import { parseGeocodeRequest } from '../_shared/validation.ts'
 
 export const GEOCODE_RATE_LIMIT = 120
 export const GEOCODE_RATE_WINDOW_SECONDS = 60
@@ -17,6 +21,9 @@ export interface GeocodeDependencies {
     windowSeconds: number,
   ) => Promise<boolean>
   readonly search: (query: string) => Promise<readonly GeocodeResult[]>
+  readonly reverse: (
+    coordinates: Coordinates,
+  ) => Promise<readonly GeocodeResult[]>
   readonly allowedOrigins: readonly string[]
 }
 
@@ -46,8 +53,13 @@ export function createGeocodeHandler(
         )
       }
 
-      const query = parseGeocodeQuery(new URL(request.url).searchParams.get('q'))
-      const results = await dependencies.search(query)
+      const geocodeRequest = parseGeocodeRequest(
+        new URL(request.url).searchParams,
+      )
+      const results =
+        geocodeRequest.mode === 'search'
+          ? await dependencies.search(geocodeRequest.query)
+          : await dependencies.reverse(geocodeRequest.coordinates)
       return jsonResponse(
         request,
         results,
