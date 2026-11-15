@@ -408,3 +408,28 @@ restent à exécuter sur le projet de l'utilisateur.
 Deux limites restent volontairement inchangées : le calcul du prix ne dépend
 toujours pas de la durée (parité avec FastAPI) et `waiting_part` reste à zéro
 tant que les tarifs d'attente officiels ne sont pas renseignés.
+
+## 13. Documentation et CI de la phase 6
+
+Livrables ajoutés le 2026-11-15 :
+
+| Fichier | Contenu |
+| --- | --- |
+| `README.md` | Architecture Supabase avec diagramme Mermaid, API, données, sécurité, tests, structure et limites |
+| `docs/SETUP.md` | Création du projet, Auth anonyme, liens CLI, migrations, seed, secrets, déploiement sans Docker, vérifications 401/API, recette et RLS |
+| `docs/DEPLOY.md` | Production Supabase + Vercel, CORS, ordre de livraison, contrôles, rollback et checklist |
+| `.github/workflows/ci.yml` | `npm ci`, lint, build TypeScript/Vite, `deno check` et 102 tests Deno |
+| `frontend/.env.example` | Deux variables publiques uniquement, sans secret |
+| `supabase/tests/rls_isolation.sql` | Commande distante `supabase test db --remote` documentée |
+
+La CI ne nécessite ni Docker, ni Supabase local, ni secret : elle valide
+uniquement les contrats compilables et les tests sans réseau. Les tests pgTAP,
+la recette OpenRouteService et l'audit axe restent des vérifications manuelles
+sur le projet Supabase lié.
+
+Vérification locale de la phase 6 : `npm run lint` retourne 0 avertissement et
+0 erreur ; `npm run build` réussit ; `deno check` passe sur les deux entrypoints
+et les tests ; `deno test --allow-read supabase/functions/tests` retourne
+102 tests réussis. Le projet Supabase distant n'étant pas lié dans cet
+environnement, `supabase test db --remote` et le parcours réel restent à
+exécuter avec les commandes de `docs/SETUP.md`.

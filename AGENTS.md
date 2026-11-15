@@ -3,16 +3,18 @@
 ## Produit
 
 TaxiPrix TN estime le prix d'une course en taxi individuel en Tunisie a partir
-d'un point de depart et d'une destination. Le backend recherche les adresses,
-calcule l'itineraire routier, applique les multiplicateurs horaires puis estime
-une fourchette de prix en dinars tunisiens (TND).
+d'un point de depart et d'une destination. Les Edge Functions recherchent les
+adresses, calculent l'itineraire routier, appliquent les multiplicateurs horaires
+puis estiment une fourchette de prix en dinars tunisiens (TND).
 
 ## Monorepo
 
-- `backend/` : API FastAPI, Python 3.12.
+- `supabase/` : configuration, migrations, seed, Edge Functions et tests pgTAP.
+  C'est le backend actif.
 - `frontend/` : interface React 19 + Vite + TypeScript strict + Tailwind CSS v4.
-- `docs/` : audit de migration et guides d'exploitation.
-- `supabase/` : configuration, migrations et Edge Functions (migration en cours).
+- `docs/` : audit de migration, installation et deploiement.
+- `backend/` : ancienne API FastAPI, conservee jusqu'a la phase 7 et plus appelee
+  par l'interface.
 - `stitch_taxiprix_tn_estimator/` : maquettes HTML et captures de reference
   (variantes mobile et bureau pour les quatre ecrans).
 
@@ -26,19 +28,24 @@ une fourchette de prix en dinars tunisiens (TND).
   (1 TND = 1 000 millimes) pour eviter les erreurs de flottants.
 - Les montants sont formates cote affichage sous la forme `6,850 DT`.
 - Les tarifs ne sont jamais codes en dur dans la logique metier : ils vivent dans
-  `backend/config/tariffs.json`.
+  la table `tariffs`, alimentee par `supabase/seed.sql`.
 - Le calcul tarifaire est une fonction pure, sans acces HTTP ni acces fichier.
-- Les routes restent minces : validation Pydantic, injection de dependances,
-  appel des services.
-- Le typage Python est explicite et strict.
+- Les handlers restent minces : validation stricte, dependances injectees, appel
+  des services.
+- Le typage TypeScript et Python est explicite et strict.
 - Les cles API ne doivent jamais etre journalisees ni exposees dans une reponse.
-  La cle ORS est un `SecretStr` et part uniquement dans l'en-tete `Authorization`.
+  La cle ORS vit uniquement dans les secrets Supabase et part dans l'en-tete
+  `Authorization` vers OpenRouteService.
 - Les champs d'attente peuvent etre `null` ; dans ce cas l'attente est ignoree et
   un avertissement est renvoye dans la reponse.
-- Les tests ne doivent jamais effectuer d'appel reseau reel : `respx` intercepte
-  Nominatim et OpenRouteService.
+- Les tests ne doivent jamais effectuer d'appel reseau reel : le `fetch` ORS est
+  mocke, comme Supabase.
 
-## Architecture backend
+## Architecture backend historique
+
+Cette section decrit l'ancienne API FastAPI, encore presente jusqu'a la phase 7
+mais plus appelee par le frontend. L'architecture active est documentee dans
+`README.md` et `docs/SETUP.md`.
 
 ```text
 backend/
@@ -475,6 +482,16 @@ l'interface.
   avertissement et 0 erreur ; `npm run build` reussit ; 102 tests Deno passent ;
   `supabase test db` et l'audit axe restent a executer sur le projet lie ou avec
   Docker, absents de cet environnement.
+- Phase 6 terminee : `README.md` reecrit pour Supabase avec diagramme Mermaid,
+  `docs/SETUP.md` couvre la creation du projet, Auth anonyme, migrations, seed,
+  secrets, deploiement sans Docker, verification 401/API et recette,
+  `docs/DEPLOY.md` couvre Supabase + Vercel, CORS, rollback et checklist.
+  `.github/workflows/ci.yml` execute lint, build, `deno check` et les tests sans
+  Docker ni secret. Le commentaire pgTAP documente `supabase test db --remote`.
+- Verification de la phase 6 (2026-11-15) : `npm run lint` retourne 0
+  avertissement et 0 erreur ; `npm run build` reussit ; `deno check` passe sur
+  les deux entrypoints et les tests ; 102 tests Deno passent. La CI n'a pas
+  encore tourne sur GitHub et `supabase test db --remote` attend le projet lie.
 
 ## Consigne de maintenance
 

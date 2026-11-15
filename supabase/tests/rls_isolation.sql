@@ -1,4 +1,5 @@
--- Run with: supabase test db (local Docker stack required).
+-- Run with: supabase test db --remote (linked hosted project) or supabase test db
+-- against a local stack. The whole script runs in a transaction and rolls back.
 begin;
 
 create extension if not exists pgtap with schema extensions;
