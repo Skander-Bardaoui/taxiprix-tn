@@ -30,6 +30,8 @@ function isEstimateResponse(value: unknown): value is EstimateResponse {
   const breakdown = value.breakdown
 
   return (
+    typeof value.estimate_id === 'string' &&
+    value.estimate_id.length > 0 &&
     typeof value.price_min === 'number' &&
     typeof value.price_max === 'number' &&
     typeof value.distance_km === 'number' &&
@@ -67,7 +69,11 @@ export function loadEstimateSession(): EstimateSession | null {
       isEstimateResponse(value.response) &&
       isSelectedPlace(value.origin) &&
       isSelectedPlace(value.destination) &&
-      typeof value.requested_at === 'string'
+      typeof value.requested_at === 'string' &&
+      (value.saved_price_millimes === undefined ||
+        value.saved_price_millimes === null ||
+        (typeof value.saved_price_millimes === 'number' &&
+          Number.isFinite(value.saved_price_millimes)))
     ) {
       return value as unknown as EstimateSession
     }

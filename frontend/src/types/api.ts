@@ -93,6 +93,7 @@ export interface RouteGeometry {
 }
 
 export interface EstimateResponse extends FareEstimate {
+  estimate_id: string
   route_geometry: RouteGeometry
 }
 
@@ -103,6 +104,8 @@ export interface EstimateRequest {
   force_night_surcharge?: boolean
   force_airport_surcharge?: boolean
   luggage_count?: number
+  origin_label?: string
+  dest_label?: string
 }
 
 export interface EstimateSession {
@@ -110,4 +113,55 @@ export interface EstimateSession {
   origin: SelectedPlace
   destination: SelectedPlace
   requested_at: string
+  saved_price_millimes?: number | null
+}
+
+export interface TripRecord {
+  id: string
+  estimate_id: string
+  actual_price_millimes: number
+  actual_duration_s: number | null
+  notes: string | null
+  created_at: string
+}
+
+export interface HistoryEstimate {
+  id: string
+  created_at: string
+  origin_label: string | null
+  dest_label: string | null
+  origin_lat: number
+  origin_lon: number
+  dest_lat: number
+  dest_lon: number
+  distance_m: number
+  duration_s: number
+  departure_time: string | null
+  price_min: number
+  price_max: number
+  breakdown: FareBreakdown
+  warnings: string[]
+  route_geometry: RouteGeometry
+  trip: TripRecord | null
+}
+
+export interface HistoryPageResult {
+  items: HistoryEstimate[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+export interface HistoryStats {
+  estimates_count: number
+  trips_count: number
+  average_actual_price_millimes: number | null
+  total_distance_m: number
+}
+
+export interface SaveTripInput {
+  estimateId: string
+  actualPriceMillimes: number
+  actualDurationS?: number | null
+  notes?: string | null
 }

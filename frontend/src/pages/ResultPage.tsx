@@ -1,6 +1,8 @@
 import {
+  ArrowRight,
   BookmarkPlus,
   Calculator,
+  Check,
   ChevronDown,
   Clock3,
   Info,
@@ -10,9 +12,12 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { MapView } from '../components/MapView'
+import { Spinner } from '../components/Spinner'
+import { getErrorMessage, saveTrip } from '../services/api'
 import type { EstimateSession } from '../types/api'
 import { loadEstimateSession } from '../utils/estimateSession'
 import {
@@ -91,6 +96,206 @@ function ResultEmptyState() {
         </Link>
       </div>
     </div>
+  )
+}
+
+interface SaveTripPanelProps {
+  estimateId: string
+  suggestedMillimes: number
+  initialSavedMillimes: number | null
+}
+
+type SaveStatus = 'idle' | 'saving' | 'saved'
+
+function parseMillimesInput(value: string): number | null {
+  const normalized = value.trim().replace(/\s/g, '').replace(',', '.')
+
+  if (!/^\d{1,9}(?:\.\d{0,3})?$/.test(normalized)) {
+    return null
+  }
+
+  const [whole = '0', fraction = ''] = normalized.split('.')
+  const millimes = Number(whole) * 1000 + Number(fraction.padEnd(3, '0'))
+
+  return Number.isSafeInteger(millimes) &&
+    millimes > 0 &&
+    millimes <= 2_147_483_647
+    ? millimes
+    : null
+}
+
+function SaveTripPanel({
+  estimateId,
+  suggestedMillimes,
+  initialSavedMillimes,
+}: SaveTripPanelProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [priceInput, setPriceInput] = useState('')
+  const [status, setStatus] = useState<SaveStatus>(
+    initialSavedMillimes === null ? 'idle' : 'saved',
+  )
+  const [savedMillimes, setSavedMillimes] = useState<number | null>(
+    initialSavedMillimes,
+  )
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const millimes = parseMillimesInput(priceInput)
+
+    if (millimes === null) {
+      setError(
+        'Saisissez un prix valide en dinars, avec trois décimales au maximum.',
+      )
+      return
+    }
+
+    setStatus('saving')
+    setError(null)
+
+    try {
+      await saveTrip({
+        estimateId,
+        actualPriceMillimes: millimes,
+      })
+      setSavedMillimes(millimes)
+      setStatus('saved')
+    } catch (saveError) {
+      setStatus('idle')
+      setError(getErrorMessage(saveError))
+    }
+  }
+
+  if (status === 'saved') {
+    return (
+      <div
+        role="status"
+        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"
+      >
+        <p className="flex items-center gap-2 text-sm font-bold text-emerald-950">
+          <Check aria-hidden="true" size={18} className="text-origin" />
+          Trajet enregistré
+        </p>
+        <p className="mt-1 text-xs leading-5 text-emerald-900">
+          Prix réel conservé :{' '}
+          <span className="font-bold">
+            {savedMillimes === null ? '—' : formatMillimes(savedMillimes)}
+          </span>
+          .
+        </p>
+        <Link
+          to="/historique"
+          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-3 text-xs font-bold text-emerald-900 ring-1 ring-emerald-200 transition-colors hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2"
+        >
+          Voir l&apos;historique
+          <ArrowRight aria-hidden="true" size={15} />
+        </Link>
+      </div>
+    )
+  }
+
+  if (!isOpen) {
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-describedby="save-trip-help"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-navy shadow-card ring-1 ring-hairline transition-colors hover:bg-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-taxi focus-visible:ring-offset-2"
+        >
+          <BookmarkPlus aria-hidden="true" size={18} />
+          Enregistrer le trajet
+        </button>
+        <p
+          id="save-trip-help"
+          className="mt-2 text-center text-[11px] leading-4 text-muted"
+        >
+          Indiquez le montant du taximètre pour conserver le prix réellement
+          payé.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <form
+      onSubmit={(event) => {
+        void handleSubmit(event)
+      }}
+      className="rounded-2xl border border-hairline bg-white p-4 shadow-card"
+    >
+      <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
+        <BookmarkPlus aria-hidden="true" size={17} className="text-[#8a6500]" />
+        Prix réellement payé
+      </h2>
+      <p className="mt-1 text-xs leading-5 text-muted">
+        Estimation médiane : {formatMillimes(suggestedMillimes)}.
+      </p>
+
+      <label
+        htmlFor="actual-price"
+        className="mt-3 block text-xs font-semibold text-ink"
+      >
+        Montant affiché au taximètre
+      </label>
+      <div className="relative mt-1">
+        <input
+          id="actual-price"
+          value={priceInput}
+          onChange={(event) => {
+            setPriceInput(event.target.value)
+            setError(null)
+          }}
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="6,850"
+          aria-describedby="actual-price-help"
+          disabled={status === 'saving'}
+          className="h-11 w-full rounded-xl border border-hairline bg-canvas pr-10 pl-3 text-sm font-semibold text-ink placeholder:font-normal placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:cursor-wait disabled:opacity-70"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs font-bold text-muted"
+        >
+          DT
+        </span>
+      </div>
+      <p id="actual-price-help" className="mt-1 text-[11px] leading-4 text-muted">
+        Trois décimales maximum, avec une virgule ou un point.
+      </p>
+
+      {error ? (
+        <p role="alert" className="mt-2 text-xs font-medium text-red-700">
+          {error}
+        </p>
+      ) : null}
+
+      <div className="mt-3 flex gap-2">
+        <button
+          type="submit"
+          disabled={status === 'saving'}
+          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-navy px-3 text-sm font-bold text-white shadow-navy transition-colors hover:bg-[#12192b] disabled:cursor-wait disabled:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-taxi focus-visible:ring-offset-2"
+        >
+          {status === 'saving' ? (
+            <Spinner size={17} />
+          ) : (
+            <Check aria-hidden="true" size={17} className="text-taxi" />
+          )}
+          {status === 'saving' ? 'Enregistrement…' : 'Confirmer'}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setIsOpen(false)
+            setError(null)
+          }}
+          disabled={status === 'saving'}
+          className="min-h-11 rounded-xl px-4 text-sm font-semibold text-navy transition-colors hover:bg-soft disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2"
+        >
+          Annuler
+        </button>
+      </div>
+    </form>
   )
 }
 
@@ -407,21 +612,11 @@ function ResultContent({ session }: ResultContentProps) {
                 />
                 Nouvelle estimation
               </Link>
-              <button
-                type="button"
-                disabled
-                aria-describedby="save-trip-help"
-                className="flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-soft px-4 text-sm font-semibold text-muted opacity-80"
-              >
-                <BookmarkPlus aria-hidden="true" size={18} />
-                Enregistrer le trajet
-              </button>
-              <p
-                id="save-trip-help"
-                className="text-center text-[11px] text-muted"
-              >
-                L&apos;enregistrement sera disponible à une prochaine étape.
-              </p>
+              <SaveTripPanel
+                estimateId={response.estimate_id}
+                suggestedMillimes={response.breakdown.total}
+                initialSavedMillimes={session.saved_price_millimes ?? null}
+              />
             </div>
           </div>
         </div>

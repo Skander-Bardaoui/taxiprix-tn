@@ -1,12 +1,15 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
+import { useSession } from '../hooks/useSession'
 import { AppFooter } from './AppFooter'
 import { AppHeader } from './AppHeader'
 import { BottomNav } from './BottomNav'
+import { ErrorAlert } from './ErrorAlert'
 
 export function AppShell() {
   const { pathname } = useLocation()
+  const { error, retry } = useSession()
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -22,6 +25,15 @@ export function AppShell() {
       </a>
       <AppHeader />
       <main id="main-content" className="flex-1 pt-16 pb-20 lg:pt-0 lg:pb-0">
+        {error ? (
+          <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 lg:px-8 lg:pt-6">
+            <ErrorAlert
+              title="Connexion indisponible"
+              message={error}
+              onRetry={retry}
+            />
+          </div>
+        ) : null}
         <Outlet />
       </main>
       <AppFooter />

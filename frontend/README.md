@@ -10,6 +10,7 @@ types et les commentaires sont en anglais.
 - Vite
 - Tailwind CSS v4 (`@tailwindcss/vite`)
 - React Router
+- `@supabase/supabase-js` (Auth anonyme, PostgREST, Edge Functions)
 - react-leaflet + Leaflet, tuiles OpenStreetMap
 - Lucide React (icônes)
 - Oxlint
@@ -17,7 +18,9 @@ types et les commentaires sont en anglais.
 ## Prérequis
 
 - Node.js 22+ (développé avec Node 26)
-- Le backend TaxiPrix TN lancé sur `http://127.0.0.1:8000`
+- Un projet Supabase configuré : migrations appliquées, seed chargé, connexion
+  anonyme activée, fonctions `geocode` et `estimate` déployées, secrets
+  `ORS_API_KEY` et `ALLOWED_ORIGINS` définis.
 
 ## Installation
 
@@ -33,13 +36,14 @@ L'application est servie par défaut sur <http://127.0.0.1:5173>.
 
 ## Configuration
 
-| Variable | Rôle | Défaut |
-| --- | --- | --- |
-| `VITE_API_URL` | URL de base de l'API FastAPI | `http://127.0.0.1:8000` |
+| Variable | Rôle |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL du projet Supabase |
+| `VITE_SUPABASE_ANON_KEY` | Clé publique anon du projet |
 
-`VITE_API_URL` est lue au démarrage par Vite. Toute modification nécessite un
-redémarrage du serveur de développement. Les variables `VITE_*` sont publiques :
-ne jamais y placer de secret.
+Les variables `VITE_*` sont publiques : ne jamais y placer la clé
+`service_role`. Le client refuse d'ailleurs une clé JWT dont le rôle est
+`service_role`.
 
 ## Scripts
 
@@ -55,37 +59,32 @@ npm run preview  # prévisualisation du build
 | Route | Écran | Contenu |
 | --- | --- | --- |
 | `/` | Estimer | Carte OpenStreetMap, formulaire départ/destination, autocomplétion, position actuelle, inversion, lancement de l'estimation |
-| `/resultat` | Résultat | Itinéraire tracé, fourchette de prix, distance, durée, détail repliable, avertissements, nouvelle estimation |
-| `/historique` | Historique | Structure, filtres désactivés et état vide (logique prévue à l'étape 6) |
-| `/tarifs` | Tarifs | Tarifs et multiplicateurs lus depuis `GET /tariffs` |
+| `/resultat` | Résultat | Itinéraire tracé, fourchette de prix, distance, durée, détail repliable, avertissements, enregistrement du prix réel |
+| `/historique` | Historique | Estimations paginées, recherche par adresse, statistiques et suppression |
+| `/tarifs` | Tarifs | Tarif actif et multiplicateurs lus dans la table `tariffs` via RLS |
 
 Toute autre URL redirige vers `/`.
 
 ## Comportement
 
-- L'autocomplétion interroge `GET /geocode/search?q=...` du backend avec un
-  debounce de 400 ms et annule les requêtes obsolètes (`AbortController`).
-- Le bouton de position utilise la Geolocation API, vérifie que le point est en
-  Tunisie puis recherche une adresse lisible.
-- Une estimation exige deux lieux sélectionnés dans les suggestions et distincts.
-- Les cases « Nuit », « Aéroport » et « Bagages » forcent les suppléments
-  correspondants (`force_night_surcharge`, `force_airport_surcharge`,
-  `luggage_count`). Sans case cochée, la nuit et l'aéroport restent détectés
-  automatiquement par le backend.
-- Le résultat est conservé dans `sessionStorage` sous la clé
-  `taxiprix:last-estimate`. Un rechargement de `/resultat` fonctionne dans le même
-  onglet ; un accès direct sans estimation affiche un état vide.
-- Les montants restent en millimes dans l'API et sont formatés à l'affichage :
-
-```ts
-formatMillimes(6254)        // "6,254 DT"
-formatPriceRange(6254, 7505) // "6,3 – 7,5 DT"
-```
-
-- Le prix exact utilise 3 décimales avec virgule ; la fourchette est arrondie à
-  0,1 DT comme prévu par la maquette.
-- Les tarifs ne sont jamais codés en dur : l'écran Tarifs affiche les valeurs
-  réelles de l'API, y compris les champs non configurés.
+- Au démarrage, le frontend ouvre ou restaure une session anonyme Supabase
+  (`useSession`). La session est persistée dans le stockage local du navigateur ;
+  un échec de connexion affiche une erreur française avec un bouton de réessai.
+- L'autocomplétion appelle l'Edge Function `geocode` avec le JWT de la session,
+  un debounce de 400 ms et l'annulation des requêtes obsolètes
+  (`AbortController`).
+- Une estimation appelle l'Edge Function `estimate` et enregistre le résultat
+  dans `sessionStorage` sous la clé `taxiprix:last-estimate`.
+- Les tarifs, l'historique et les statistiques passent par PostgREST sous RLS ;
+  chaque navigateur ne voit que ses propres estimations et trajets.
+- Depuis le résultat, « Enregistrer le trajet » saisit le prix réellement payé
+  avec trois décimales maximum et l'insère dans `trips`.
+- L'historique se réouvre dans l'écran de résultat et permet de supprimer une
+  estimation (le trajet associé est supprimé par cascade).
+- Les montants restent en millimes dans l'API et les types ; seul
+  `utils/format.ts` produit `6,850 DT`. La fourchette est arrondie à 0,1 DT.
+- Aucune donnée fictive : l'écran Tarifs affiche la base telle quelle et
+  l'historique ne contient que des estimations réellement créées.
 
 ## Structure
 
@@ -93,10 +92,12 @@ formatPriceRange(6254, 7505) // "6,3 – 7,5 DT"
 frontend/
   src/
     components/          # AppShell, header/nav/footer, carte, autocomplétion, états
-    hooks/               # useDebounce, useGeocodeSearch, useTariffs
+    hooks/               # useDebounce, useGeocodeSearch, useTariffs, useSession
     pages/               # EstimatePage, ResultPage, HistoryPage, TariffsPage
-    services/api.ts      # client typé de l'API et erreurs françaises
-    types/api.ts         # contrat TypeScript aligné sur le backend
+    services/api.ts      # Edge Functions, requêtes PostgREST, erreurs françaises
+    services/supabase.ts # client Supabase, session anonyme, configuration
+    services/errors.ts   # ApiError et messages d'erreur
+    types/api.ts         # contrats TypeScript
     utils/format.ts      # formatage TND, distances, durées, horaires
     utils/estimateSession.ts
     App.tsx              # routes
@@ -104,6 +105,7 @@ frontend/
     main.tsx
   .env.example
   index.html
+  vercel.json            # réécriture SPA
   vite.config.ts
 ```
 
@@ -118,12 +120,9 @@ frontend/
 
 ## Limites connues
 
-- Sans `ORS_API_KEY` côté backend, `/estimate` renvoie une erreur 503 affichée en
-  français ; le parcours de résultat ne peut pas être validé en conditions
-  réelles.
-- « Enregistrer le trajet » est désactivé jusqu'à l'étape historique.
-- L'écran Tarifs reflète l'API : l'attente et les trois suppléments ne sont pas
-  configurés, et aucune surcharge n'est inventée.
+- Sans le secret `ORS_API_KEY` côté Supabase, `estimate` renvoie une erreur 503
+  affichée en français.
 - Cocher un supplément dont le montant est encore `null` ne modifie pas le prix ;
   le résultat affiche un avertissement « non configuré ».
 - Le tracé et les prix dépendent des données OpenStreetMap et OpenRouteService.
+- Une estimation ne peut recevoir qu'un seul prix réel.

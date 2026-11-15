@@ -94,16 +94,19 @@ frontend/
     hooks/
       useDebounce.ts
       useGeocodeSearch.ts  # recherche annulable et etat derive
+      useSession.ts        # session anonyme Supabase, persistance, expiration
       useTariffs.ts
     pages/
       EstimatePage.tsx     # carte, formulaire, forcage des suppléments
-      ResultPage.tsx       # carte + bottom sheet / colonne bureau
-      HistoryPage.tsx      # structure et etat vide uniquement
-      TariffsPage.tsx      # donnees reelles de GET /tariffs
+      ResultPage.tsx       # carte, detail et enregistrement du prix reel
+      HistoryPage.tsx      # estimations paginees, recherche, statistiques
+      TariffsPage.tsx      # tarif actif lu dans la table Supabase
     services/
-      api.ts               # client typé, ApiError, messages francais
+      api.ts               # Edge Functions, PostgREST, erreurs francaises
+      supabase.ts          # client Supabase, session anonyme, config VITE_*
+      errors.ts            # ApiError, AbortError et messages francais
     types/
-      api.ts               # contrat aligne sur les modeles Pydantic
+      api.ts               # contrats tapes (estimation, tarifs, historique)
     utils/
       format.ts            # TND, distance, duree, horaires
       estimateSession.ts   # sessionStorage du dernier resultat
@@ -112,6 +115,7 @@ frontend/
     main.tsx
   .env.example
   index.html
+  vercel.json              # reecriture SPA
   vite.config.ts
 ```
 
@@ -181,18 +185,24 @@ Regles :
   a partir de `lg`.
 - Cibles tactiles d'au moins 44 px, libelles visibles, focus visible, contraste
   WCAG 2.1 AA. Audit axe obligatoire apres toute modification d'ecran.
-- L'autocompletion appelle le backend (`GET /geocode/search`), jamais Nominatim
-  directement.
+- L'autocompletion appelle l'Edge Function `geocode` avec le JWT de la session
+  anonyme, jamais Nominatim directement.
 - Les montants restent en millimes entiers dans l'API et les types ; seul
   `utils/format.ts` produit `6,850 DT`. La fourchette est arrondie a 0,1 DT.
 - Aucune donnee fictive : pas d'historique simule, pas de surcharge inventee, pas
-  de tarif code en dur. L'ecran Tarifs affiche l'API telle quelle.
-- Le dernier resultat vit dans `sessionStorage` (`taxiprix:last-estimate`) car
-  l'API est sans etat et le bouton d'enregistrement est encore desactive.
+  de tarif code en dur. L'ecran Tarifs affiche la table `tariffs` telle quelle et
+  l'historique ne contient que les estimations reellement creees.
+- Le dernier resultat vit dans `sessionStorage` (`taxiprix:last-estimate`). Le
+  prix reellement paye est enregistre dans `trips` avec au plus un trajet par
+  estimation.
 - Leaflet est confine dans un contexte d'empilement (`relative z-0`) pour que les
   surcouches de l'interface restent au-dessus des panes de la carte.
-- `VITE_API_URL` (defaut `http://127.0.0.1:8000`) est la seule configuration
-  frontend. Aucun secret ne doit y figurer.
+- `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` sont les seules variables
+  frontend. La cle `service_role` est interdite : le client la refuse si son JWT
+  porte ce role.
+- Une session anonyme Supabase est ouverte ou restauree au demarrage ; un echec
+  affiche une erreur francaise avec un bouton de reessai. La session est stockee
+  dans le navigateur (`taxiprix:supabase-session`).
 
 ## Services externes
 
@@ -348,8 +358,11 @@ Linux, utiliser les commandes ci-dessus ; sinon mesurer la couverture a partir
 du JSON V8 et de la source map inline. Mesure du 2026-11-15 : 95,76 % des lignes
 executables de `fare.ts` (384/401).
 
-Le frontend attend l'API sur `http://127.0.0.1:8000` (`VITE_API_URL`). Les deux
-serveurs doivent tourner pour la recette.
+Le frontend attend un projet Supabase lie et les variables
+`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` dans `frontend/.env`. Les
+migrations, le seed et le deploiement des Edge Functions doivent etre appliques
+sur ce projet pour la recette. Le backend FastAPI n'est plus appele par
+l'interface.
 
 ## Migration Supabase
 
@@ -400,8 +413,9 @@ serveurs doivent tourner pour la recette.
   de 6 254 a 7 505 millimes.
 - La recette reelle Tunis Centre vers aeroport Tunis-Carthage n'a pas encore ete
   executee : `ORS_API_KEY` n'est pas present dans l'environnement local.
-- L'historique est structurel seulement ; le bouton « Enregistrer le trajet »
-  reste desactive jusqu'a l'etape 6.
+- L'historique est fonctionnel : estimations paginees, recherche par adresse,
+  statistiques et suppression. Le bouton « Enregistrer le trajet » enregistre le
+  prix reel avec au plus un trajet par estimation.
 - Les frais d'attente et les trois supplements restent a zero tant que leurs
   montants officiels ne sont pas verifies et renseignes. Les zones aeroport et
   leurs rayons sont deja modifiables.
@@ -434,7 +448,21 @@ serveurs doivent tourner pour la recette.
   `deno check --node-modules-dir=auto`.
 - La recette reelle `supabase functions serve` puis Tunis Centre vers
   aeroport Tunis-Carthage n'a pas encore ete executee localement : elle exige un
-  projet Supabase lie et `ORS_API_KEY`. Elle reste a faire avant la phase 4.
+  projet Supabase lie et `ORS_API_KEY`. Elle reste a faire sur le projet
+  Supabase avant l'acceptation finale.
+- Phase 4 terminee (recette distante en attente) : le frontend utilise
+  `@supabase/supabase-js`, ouvre une session anonyme persistante, appelle les
+  Edge Functions `geocode` et `estimate` avec le JWT, lit `tariffs` et
+  `estimates` sous RLS, enregistre le prix reel dans `trips` et affiche un
+  historique pagine avec recherche, statistiques et suppression. `VITE_API_URL`
+  et tous les appels FastAPI ont ete retires. Migration
+  `20261115172000_unique_trip_per_estimate.sql` : un seul trajet par estimation.
+  `vercel.json` ajoute la reecriture SPA.
+- Verification de la phase 4 (2026-11-15) : `npm run lint` retourne 0
+  avertissement et 0 erreur ; `npm run build` passe (TypeScript strict + Vite).
+  La recette fonctionnelle complete (estimation -> resultat -> prix reel ->
+  historique) exige le projet Supabase de l'utilisateur, car aucun Supabase local
+  n'est lance dans cet environnement.
 
 ## Consigne de maintenance
 

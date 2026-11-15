@@ -119,7 +119,7 @@ function TariffsContent({ tariffs }: { tariffs: Tariffs }) {
         </span>
         <span className="flex items-center gap-1.5 font-semibold text-emerald-800">
           <span className="h-2 w-2 rounded-full bg-origin" aria-hidden="true" />
-          Données fournies par l&apos;API
+          Données fournies par Supabase
         </span>
       </div>
 

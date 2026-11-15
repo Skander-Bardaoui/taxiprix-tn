@@ -251,6 +251,8 @@ export function EstimatePage() {
           lat: destination.place.lat,
           lon: destination.place.lon,
         },
+        origin_label: origin.place.label,
+        dest_label: destination.place.label,
         ...(forceNight ? { force_night_surcharge: true } : {}),
         ...(forceAirport ? { force_airport_surcharge: true } : {}),
         ...(hasLuggage ? { luggage_count: luggageCount } : {}),
@@ -261,6 +263,7 @@ export function EstimatePage() {
         origin: origin.place,
         destination: destination.place,
         requested_at: new Date().toISOString(),
+        saved_price_millimes: null,
       })
       navigate('/resultat')
     } catch (error) {
