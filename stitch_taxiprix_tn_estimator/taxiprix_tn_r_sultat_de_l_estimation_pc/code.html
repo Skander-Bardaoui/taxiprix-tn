@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>TaxiPrix TN - Estimateur de Tarif Taxi Tunisie</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#565e77", "on-secondary-container": "#5a627b", "on-primary": "#ffffff", "secondary-container": "#d7dffd", "on-tertiary-fixed-variant": "#005236", "on-error": "#ffffff", "inverse-on-surface": "#ebf1ff", "primary-fixed-dim": "#fabd00", "on-surface-variant": "#4f4632", "inverse-surface": "#2a313d", "on-primary-container": "#6d5100", "on-primary-fixed-variant": "#5b4300", "surface-dim": "#d3daea", "surface-variant": "#dce2f3", "surface-container": "#e7eefe", "outline-variant": "#d4c5ab", "on-surface": "#151c27", "tertiary": "#006c49", "on-tertiary": "#ffffff", "outline": "#827660", "inverse-primary": "#fabd00", "on-secondary": "#ffffff", "tertiary-fixed": "#6ffbbe", "error-container": "#ffdad6", "background": "#f9f9ff", "tertiary-fixed-dim": "#4edea3", "surface": "#f9f9ff", "on-tertiary-container": "#006242", "tertiary-container": "#54e3a7", "error": "#ba1a1a", "surface-container-high": "#e2e8f8", "on-background": "#151c27", "surface-tint": "#785900", "surface-container-lowest": "#ffffff", "on-secondary-fixed": "#131b30", "primary": "#785900", "surface-bright": "#f9f9ff", "primary-container": "#ffc107", "on-secondary-fixed-variant": "#3e465e", "secondary-fixed-dim": "#bec6e3", "surface-container-low": "#f0f3ff", "secondary-fixed": "#dae2ff", "on-tertiary-fixed": "#002113", "on-primary-fixed": "#261a00", "primary-fixed": "#ffdf9e", "on-error-container": "#93000a", "surface-container-highest": "#dce2f3" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.5rem", "margin-mobile": "1rem", "space-xs": "0.25rem", "space-md": "0.75rem", "margin": "1.25rem", "gutter": "1rem", "gutter-mobile": "0.75rem", "space-lg": "1rem", "space-xl": "1.5rem" }, "fontFamily": { "body-md": [ "Inter" ], "headline-sm": [ "Space Grotesk" ], "headline-md": [ "Space Grotesk" ], "label-md": [ "Inter" ], "body-lg": [ "Inter" ], "label-lg": [ "Inter" ], "label-sm": [ "Inter" ], "body-sm": [ "Inter" ], "display-price": [ "Space Grotesk" ], "display-price-mobile": [ "Space Grotesk" ], "headline-lg": [ "Space Grotesk" ] }, "fontSize": { "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ], "headline-sm": [ "18px", { "lineHeight": "24px", "fontWeight": "600" } ], "headline-md": [ "22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "500" } ], "label-lg": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" } ], "label-sm": [ "10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" } ], "body-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "400" } ], "display-price": [ "40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "display-price-mobile": [ "34px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "headline-lg": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" } ] } } } };</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><div class="flex items-center gap-3 flex-shrink-0"><div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-inverse-surface text-[24px]">local_taxi</span></div><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold">TaxiPrix</span><span class="font-headline-sm text-headline-sm tracking-tight text-primary-container bg-inverse-surface px-1.5 py-0.5 rounded text-[11px] leading-none uppercase font-bold">TN</span></div><span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Barème Officiel</span></div></div><nav class="hidden xl:flex items-center gap-1" data-active-classes="bg-surface-container-high text-on-surface font-bold rounded-lg shadow-sm"><a aria-current="page" class="px-3.5 py-2 transition-colors bg-surface-container-high text-on-surface font-bold rounded-lg shadow-sm" data-path="estimer-un-trajet" href="#">Estimer un trajet</a><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tarifs-et-reglementation" href="#">Tarifs &amp; Réglementation</a><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="historique-des-courses" href="#">Historique des courses</a><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="a-propos-et-reglementation" href="#">À propos &amp; Réglementation</a></nav><div class="flex items-center gap-3 flex-shrink-0"><div class="hidden md:flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-full"><span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span><span class="font-label-md text-label-md text-on-surface">Grand Tunis</span><span class="font-label-sm text-label-sm text-secondary bg-surface-container-lowest px-1.5 py-0.5 rounded-full">GPS Actif</span></div><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors"><span class="material-symbols-outlined text-[18px]">language</span><span class="font-label-md text-label-md uppercase font-bold">FR</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-16rem)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 py-space-xl"><div class="flex flex-col w-full">
+<!-- Top Summary Breadcrumb & Title Bar -->
+<section class="flex flex-col gap-space-md mb-space-xl">
+<div class="flex items-center justify-between flex-wrap gap-4">
+<nav class="flex items-center gap-2">
+<a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">home</span>
+          Accueil
+        </a>
+<span class="text-outline text-label-sm font-label-sm">/</span>
+<a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Estimation</a>
+<span class="text-outline text-label-sm font-label-sm">/</span>
+<span class="font-label-md text-label-md text-on-surface font-bold bg-surface-container-high px-2.5 py-1 rounded-full">Résultat détaillé</span>
+</nav>
+<div class="flex items-center gap-2.5">
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-lowest shadow-sm hover:bg-surface-container transition-colors text-on-surface font-label-md text-label-md" onclick="window.print()">
+<span class="material-symbols-outlined text-[18px] text-secondary">print</span>
+<span>Imprimer</span>
+</button>
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-lowest shadow-sm hover:bg-surface-container transition-colors text-on-surface font-label-md text-label-md" id="btnShare" onclick="navigator.clipboard.writeText(window.location.href); alert('Lien copié dans le presse-papier !');">
+<span class="material-symbols-outlined text-[18px] text-secondary">share</span>
+<span>Partager</span>
+</button>
+<button class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-lowest shadow-sm hover:bg-surface-container transition-colors text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">download</span>
+<span>Reçu PDF</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-container-lowest p-6 rounded-2xl shadow-sm">
+<div class="flex items-start md:items-center gap-4">
+<div class="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center flex-shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-inverse-surface text-[26px]">navigation</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest">Calcul d'itinéraire certifié</span>
+<span class="bg-surface-container px-2 py-0.5 rounded text-[11px] font-bold text-tertiary flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Barème officiel 2024
+            </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mt-0.5">
+            Course Avenue Habib Bourguiba <span class="text-primary mx-1">➔</span> Aéroport Tunis-Carthage
+          </h1>
+</div>
+</div>
+<div class="flex items-center gap-3 self-end md:self-auto">
+<div class="flex flex-col items-end">
+<span class="font-label-sm text-label-sm text-secondary">Enregistré à</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">14:32 (Tarif Jour)</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">wb_sunny</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Main 2-Column Desktop Grid (60% / 40%) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-space-xl">
+<!-- Left Panel (approx. 60% -> 7 cols on 12-grid) -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<!-- Hero Price Card (Tactile deep navy with yellow accents) -->
+<div class="relative overflow-hidden rounded-2xl bg-inverse-surface text-inverse-on-surface p-7 md:p-8 shadow-xl">
+<!-- Ambient decorative glow -->
+<div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-primary-container/15 blur-3xl pointer-events-none"></div>
+<div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-tertiary/10 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col gap-5">
+<div class="flex items-center justify-between flex-wrap gap-2">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md font-bold uppercase tracking-wide">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">speed</span>
+              Prix estimé au taximètre
+            </span>
+<div class="flex items-center gap-1 text-secondary-fixed-dim font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">lock</span>
+              Conforme arrêté ministériel
+            </div>
+</div>
+<div class="flex flex-col md:flex-row md:items-baseline justify-between gap-2">
+<div>
+<div class="font-display-price text-display-price tracking-tight text-white flex items-baseline gap-2">
+<span>6,500</span>
+<span class="text-outline-variant font-headline-md">–</span>
+<span>8,200</span>
+<span class="text-primary-container font-headline-lg text-headline-lg">DT</span>
+</div>
+<p class="font-body-md text-body-md text-surface-variant mt-1">
+                Médiane standard constatée : <strong class="text-white font-bold">7,700 TND</strong> (circulation moyenne en semaine)
+              </p>
+</div>
+<div class="bg-surface-container/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-outline-variant uppercase">Fourchette sûre</span>
+<span class="font-headline-sm text-headline-sm text-primary-container font-bold">± 0,850 DT</span>
+</div>
+</div>
+<div class="pt-4 border-t border-white/10 flex items-center justify-between flex-wrap gap-3 text-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[18px]">verified</span>
+<span class="font-body-sm text-body-sm">Prise en charge initiale 0,900 DT incluse dès le départ</span>
+</div>
+<span class="font-label-sm text-label-sm bg-white/10 px-2 py-0.5 rounded text-white font-mono">CODE COMPTEUR: T1-JOUR</span>
+</div>
+</div>
+</div>
+<!-- 3 Key Metrics Cards in a Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Metric 1: Distance -->
+<div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-md text-label-md text-secondary">Distance exacte</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">straighten</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-on-surface font-bold">10,4 <span class="font-label-lg text-label-lg text-secondary font-normal">km</span></div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Itinéraire le plus direct via RN9</p>
+</div>
+</div>
+<!-- Metric 2: Estimated Duration -->
+<div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-md text-label-md text-secondary">Durée estimée</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-on-surface font-bold">22 <span class="font-label-lg text-label-lg text-secondary font-normal">min</span></div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Basé sur le trafic en temps réel</p>
+</div>
+</div>
+<!-- Metric 3: Traffic Condition -->
+<div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-md text-label-md text-secondary">Conditions trafic</span>
+<div class="w-8 h-8 rounded-lg bg-tertiary-container/30 flex items-center justify-center text-on-tertiary-container">
+<span class="material-symbols-outlined text-[18px]">traffic</span>
+</div>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary animate-pulse"></span>
+<span class="font-headline-lg text-headline-lg text-tertiary font-bold">Fluide</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Faible temps d'arrêt aux feux Z4</p>
+</div>
+</div>
+</div>
+<!-- Detailed Regulatory Breakdown Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm">
+<div class="flex items-center justify-between mb-6 pb-4 border-b border-surface-container-high">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Décomposition réglementaire du barème</h2>
+<span class="font-label-sm text-label-sm text-secondary">Arrêté officiel des tarifs de taxi individuel</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2.5 py-1 rounded-full font-bold">Devise : TND (DT)</span>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Row 1: Drop Fare -->
+<div class="flex items-center justify-between py-2">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant font-label-sm font-bold">1</div>
+<div class="flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface font-semibold">Prise en charge initiale</span>
+<span class="font-body-sm text-body-sm text-secondary">Enclenchement immédiat du compteur au ramassage</span>
+</div>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-mono font-bold">0,900 DT</div>
+</div>
+<!-- Row 2: Distance Rate -->
+<div class="flex items-center justify-between py-2">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant font-label-sm font-bold">2</div>
+<div class="flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface font-semibold">Tarif distance parcourue</span>
+<span class="font-body-sm text-body-sm text-secondary">10,4 km à 0,500 DT par kilomètre effectif</span>
+</div>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-mono font-bold">5,200 DT</div>
+</div>
+<!-- Row 3: Waiting Time / Slowdowns -->
+<div class="flex items-center justify-between py-2">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant font-label-sm font-bold">3</div>
+<div class="flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface font-semibold">Temps d'attente &amp; feux tricolores</span>
+<span class="font-body-sm text-body-sm text-secondary">Ralentissements estimés (~4 à 5 minutes sous 20 km/h)</span>
+</div>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-mono font-bold">0,600 DT</div>
+</div>
+<!-- Row 4: Airport Surcharge -->
+<div class="flex items-center justify-between py-2">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-primary-container/30 flex items-center justify-center text-on-primary-container font-label-sm font-bold">4</div>
+<div class="flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface font-semibold flex items-center gap-2">
+                  Supplément aéroportuaire officiel
+                  <span class="bg-primary-fixed text-on-primary-fixed px-1.5 py-0.5 rounded text-[10px] uppercase font-bold">Forfait Décret</span>
+</span>
+<span class="font-body-sm text-body-sm text-secondary">Accès zone terminal dépose-minute passagers</span>
+</div>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-mono font-bold">1,000 DT</div>
+</div>
+<!-- Total Row Highlight -->
+<div class="mt-2 pt-4 border-t-2 border-surface-container-high flex items-center justify-between bg-surface-container-low p-4 rounded-xl">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Total estimé médian</span>
+<span class="font-label-sm text-label-sm text-secondary">Montant théorique à payer au chauffeur</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-black font-mono">7,700</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">DT</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Legal Regulatory Notice Box (Shield Icon) -->
+<div class="bg-surface-container-high/60 rounded-2xl p-5 flex items-start gap-4">
+<div class="w-10 h-10 rounded-xl bg-tertiary-container flex items-center justify-center flex-shrink-0 text-on-tertiary-container shadow-sm">
+<span class="material-symbols-outlined text-[22px]">shield</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-1.5">
+            Avertissement légal obligatoire
+            <span class="text-tertiary material-symbols-outlined text-[16px]">verified</span>
+</span>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Le tarif exact est déterminé exclusivement par le <strong>taximètre enclenché au départ</strong>. En Tunisie, tout refus d'enclencher le compteur ou toute négociation de prix forfaitaire arbitraire est formellement interdit et passible de sanctions selon la <span class="font-semibold text-on-surface">loi n° 33-2004</span>.
+          </p>
+</div>
+</div>
+<!-- Action Buttons Row -->
+<div class="flex items-center gap-3 flex-wrap pt-2">
+<button class="flex-1 min-w-[200px] h-[52px] rounded-xl bg-inverse-surface hover:bg-inverse-surface/90 text-white font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 transition-all shadow-md">
+<span class="material-symbols-outlined text-[20px]">replay</span>
+          Nouvelle estimation
+        </button>
+<button class="h-[52px] px-5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-lg text-label-lg font-bold flex items-center gap-2 transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[20px] text-primary">bookmark</span>
+          Enregistrer ce trajet
+        </button>
+<button class="h-[52px] px-5 rounded-xl bg-error-container/60 hover:bg-error-container text-on-error-container font-label-lg text-label-lg font-bold flex items-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[20px] text-error">report_problem</span>
+          Signaler une anomalie
+        </button>
+</div>
+</div>
+<!-- Right Panel (approx. 40% -> 5 cols on 12-grid) -->
+<div class="lg:col-span-5 flex flex-col gap-6">
+<!-- High-Definition Interactive Route Map Card -->
+<div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm flex flex-col">
+<div class="p-4 bg-surface-container-lowest flex items-center justify-between border-b border-surface-container-high">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">map</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold text-[16px]">Itinéraire cartographique</span>
+</div>
+<span class="font-label-sm text-label-sm bg-tertiary-container/30 text-on-tertiary-container px-2 py-0.5 rounded font-bold">Via Z4 &amp; RN9</span>
+</div>
+<!-- Simulated Map Canvas Container with data-location pipeline -->
+<div class="relative w-full h-[320px] bg-surface-container-high overflow-hidden" data-location="Avenue Habib Bourguiba to Tunis Carthage Airport" style="">
+<!-- Static visual mock overlay representation for instant realism -->
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A stylized clean vector road navigation map of Tunis showing the scenic expressway route from Avenue Habib Bourguiba across Lake Tunis towards Tunis-Carthage International Airport with a marked neon blue route line and taxi pinpoints under bright daylight." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBDYEMTB4_Sgew7ZX5w0CDVTbzV76vwlEA4nPsNQi-Wvkjbgt1IDiDuX5WzKZfU4jEJ9sX5froEdx0AFBQsSYMtrn1mzqJ_RpW4UIXNj8m64bFw3AWnNrmmzwRgz7AG6pk6I0qJT1OMb0kw7JbCDvZgC7Wn9SOE56EWnEor-wJih7qpUe1tF3JUYu62AuEpyNSxyAjC_Ows1z1DXVqXIfCPtYVu1IXikExXWXXTxg')"></div>
+<!-- Overlaid Route Highlights Overlay Ribbon -->
+<div class="absolute top-3 left-3 right-3 bg-surface-container-lowest/90 backdrop-blur-md p-3 rounded-xl shadow-md flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-3 h-3 rounded-full bg-tertiary border-2 border-white"></span>
+<span class="font-label-md text-label-md text-on-surface font-bold">Avenue Bourguiba</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-[16px]">arrow_forward</span>
+<div class="flex items-center gap-2.5">
+<span class="w-3 h-3 rounded-full bg-error border-2 border-white"></span>
+<span class="font-label-md text-label-md text-on-surface font-bold">Terminal 1 Aéroport</span>
+</div>
+</div>
+<!-- Live Speed / Traffic Gauge Tag on Map -->
+<div class="absolute bottom-3 left-3 bg-inverse-surface/90 text-inverse-on-surface px-3 py-1.5 rounded-lg backdrop-blur-sm flex items-center gap-2 text-[12px] font-mono">
+<span class="material-symbols-outlined text-primary-container text-[16px]">directions_car</span>
+<span>Vitesse moy. constatée : 48 km/h</span>
+</div>
+</div>
+<!-- Turn-by-Turn Route Milestones -->
+<div class="p-5 flex flex-col gap-3.5 bg-surface-container-lowest">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-bold">Étapes clés de navigation</span>
+<div class="relative pl-6 space-y-4">
+<!-- Connecting vertical line -->
+<div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-surface-container-high"></div>
+<!-- Step 1 -->
+<div class="relative flex items-start gap-3">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-bold">Départ : Avenue Habib Bourguiba (Statue Ibn Khaldoun)</span>
+<span class="font-body-sm text-body-sm text-secondary">Prendre direction Est vers Place 14 Janvier (0,6 km)</span>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="relative flex items-start gap-3">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-bold">Échangeur Z4 &amp; Voie Express</span>
+<span class="font-body-sm text-body-sm text-secondary">Insertion rapide vers la Route de la Marsa RN9 (4,2 km)</span>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="relative flex items-start gap-3">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-bold">Bifurcation GP9 Express vers Charguia / Fret</span>
+<span class="font-body-sm text-body-sm text-secondary">Voie de dégagement aéroportuaire sans péage (3,8 km)</span>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="relative flex items-start gap-3">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-error"></span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-bold">Arrivée : Terminal 1 (Départs Aéroport Tunis-Carthage)</span>
+<span class="font-body-sm text-body-sm text-secondary">Dépose minute niveau 2 (1,8 km restant)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Alternative Itineraries Comparator Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">alt_route</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold text-[16px]">Comparatif des variantes</h3>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">2 trajets testés</span>
+</div>
+<!-- Route Option 1 (Selected) -->
+<div class="p-3.5 rounded-xl bg-surface-container border-2 border-primary-container flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-bold font-label-md">
+              A
+            </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Via GP9 &amp; RN9</span>
+<span class="bg-primary text-on-primary text-[10px] px-1.5 py-0.2 rounded font-bold">Recommandé</span>
+</div>
+<span class="font-body-sm text-body-sm text-secondary">10,4 km • 22 min • Voie rapide fluide</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold font-mono">~7,7 DT</span>
+<span class="block font-label-sm text-label-sm text-tertiary font-bold">Plus économique</span>
+</div>
+</div>
+<!-- Route Option 2 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center font-bold font-label-md">
+              B
+            </div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Via Charguia &amp; Rue 8612</span>
+<span class="font-body-sm text-body-sm text-secondary">11,8 km • 28 min • Zone industrielle dense</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-headline-sm text-headline-sm text-secondary font-bold font-mono">~8,9 DT</span>
+<span class="block font-label-sm text-label-sm text-outline">+1,200 DT</span>
+</div>
+</div>
+</div>
+<!-- Driver Etiquette & Luggage Advice Module -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 rounded-xl bg-primary-container/20 text-on-primary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">luggage</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Bagage de soute volumineux ?</span>
+<p class="font-body-sm text-body-sm text-secondary">
+            Tout bagage lourd excédant 10 kg placé en coffre donne droit à un supplément réglementaire de <strong class="text-on-surface">1,000 DT</strong> par pièce. Les sacs à main et sacs à dos sont toujours gratuits.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Interactive Utility Bar for Desktop -->
+<div class="w-full bg-surface-container-low p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="w-3 h-3 rounded-full bg-tertiary"></span>
+<span class="font-body-md text-body-md text-secondary">
+        Données météorologiques et circulation synchronisées à l'instant. Prochaine mise à jour des flux dans <span class="font-bold text-on-surface">3 min</span>.
+      </span>
+</div>
+<div class="flex items-center gap-3">
+<a class="font-label-md text-label-md text-primary font-bold hover:underline flex items-center gap-1" href="#">
+        Consulter le décret ministériel complet
+        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</a>
+</div>
+</div>
+</div></div></main><footer class="w-full bg-surface-container-low shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-xl mb-space-lg"><div class="md:col-span-2 flex flex-col gap-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-inverse-surface text-[18px]">local_taxi</span></div><span class="font-headline-sm text-headline-sm text-on-surface">TaxiPrix Tunisie</span></div><p class="font-body-md text-body-md text-secondary max-w-md">Outil d'estimation transparente des courses de taxi individuel en Tunisie conforme aux arrêtés du Ministère du Transport et de la Logistique. Tarification diurne et nocturne en vigueur.</p><div class="flex items-center gap-2 mt-1"><span class="material-symbols-outlined text-tertiary text-[18px]">verified_user</span><span class="font-label-md text-label-md text-on-surface-variant">Données tarifaires officielles actualisées</span></div></div><div class="flex flex-col gap-2.5"><span class="font-label-lg text-label-lg text-on-surface font-bold">Navigation</span><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Simulateur de compteur</a><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Barème kilométrique officiel</a><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Suppléments bagages &amp; aéroport</a><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Faire une réclamation</a></div><div class="flex flex-col gap-2.5"><span class="font-label-lg text-label-lg text-on-surface font-bold">Réglementation</span><p class="font-body-sm text-body-sm text-secondary">Prise en charge initiale : 0.900 DT<br/>Majoration nuit (+50%) : 21h00 - 05h00<br/>Frais bagage volumineux : 1.000 DT / unité</p><span class="font-label-sm text-label-sm text-outline mt-1">Conforme à la législation tunisienne</span></div></div><div class="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-4"><p class="font-label-md text-label-md text-secondary">© 2024 TaxiPrix TN. Plateforme citoyenne indépendante d'information tarifaire.</p><div class="flex items-center gap-6"><a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Mentions Légales</a><a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Conditions d'utilisation</a><a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Signaler un abus de compteur</a></div></div></div></footer></body></html>

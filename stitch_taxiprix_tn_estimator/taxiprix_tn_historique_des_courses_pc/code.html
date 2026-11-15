@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>TaxiPrix TN - Estimateur de Tarif Taxi Tunisie</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#565e77", "on-secondary-container": "#5a627b", "on-primary": "#ffffff", "secondary-container": "#d7dffd", "on-tertiary-fixed-variant": "#005236", "on-error": "#ffffff", "inverse-on-surface": "#ebf1ff", "primary-fixed-dim": "#fabd00", "on-surface-variant": "#4f4632", "inverse-surface": "#2a313d", "on-primary-container": "#6d5100", "on-primary-fixed-variant": "#5b4300", "surface-dim": "#d3daea", "surface-variant": "#dce2f3", "surface-container": "#e7eefe", "outline-variant": "#d4c5ab", "on-surface": "#151c27", "tertiary": "#006c49", "on-tertiary": "#ffffff", "outline": "#827660", "inverse-primary": "#fabd00", "on-secondary": "#ffffff", "tertiary-fixed": "#6ffbbe", "error-container": "#ffdad6", "background": "#f9f9ff", "tertiary-fixed-dim": "#4edea3", "surface": "#f9f9ff", "on-tertiary-container": "#006242", "tertiary-container": "#54e3a7", "error": "#ba1a1a", "surface-container-high": "#e2e8f8", "on-background": "#151c27", "surface-tint": "#785900", "surface-container-lowest": "#ffffff", "on-secondary-fixed": "#131b30", "primary": "#785900", "surface-bright": "#f9f9ff", "primary-container": "#ffc107", "on-secondary-fixed-variant": "#3e465e", "secondary-fixed-dim": "#bec6e3", "surface-container-low": "#f0f3ff", "secondary-fixed": "#dae2ff", "on-tertiary-fixed": "#002113", "on-primary-fixed": "#261a00", "primary-fixed": "#ffdf9e", "on-error-container": "#93000a", "surface-container-highest": "#dce2f3" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.5rem", "margin-mobile": "1rem", "space-xs": "0.25rem", "space-md": "0.75rem", "margin": "1.25rem", "gutter": "1rem", "gutter-mobile": "0.75rem", "space-lg": "1rem", "space-xl": "1.5rem" }, "fontFamily": { "body-md": [ "Inter" ], "headline-sm": [ "Space Grotesk" ], "headline-md": [ "Space Grotesk" ], "label-md": [ "Inter" ], "body-lg": [ "Inter" ], "label-lg": [ "Inter" ], "label-sm": [ "Inter" ], "body-sm": [ "Inter" ], "display-price": [ "Space Grotesk" ], "display-price-mobile": [ "Space Grotesk" ], "headline-lg": [ "Space Grotesk" ] }, "fontSize": { "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ], "headline-sm": [ "18px", { "lineHeight": "24px", "fontWeight": "600" } ], "headline-md": [ "22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "500" } ], "label-lg": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" } ], "label-sm": [ "10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" } ], "body-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "400" } ], "display-price": [ "40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "display-price-mobile": [ "34px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "headline-lg": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" } ] } } } };</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><div class="flex items-center gap-3 flex-shrink-0"><div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-inverse-surface text-[24px]">local_taxi</span></div><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold">TaxiPrix</span><span class="font-headline-sm text-headline-sm tracking-tight text-primary-container bg-inverse-surface px-1.5 py-0.5 rounded text-[11px] leading-none uppercase font-bold">TN</span></div><span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Barème Officiel</span></div></div><nav class="hidden xl:flex items-center gap-1" data-active-classes="bg-surface-container-high text-on-surface font-bold rounded-lg shadow-sm"><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="estimer-un-trajet" href="#">Estimer un trajet</a><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tarifs-et-reglementation" href="#">Tarifs &amp; Réglementation</a><a aria-current="page" class="px-3.5 py-2 transition-colors bg-surface-container-high text-on-surface font-bold rounded-lg shadow-sm" data-path="historique-des-courses" href="#">Historique des courses</a><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="a-propos-et-reglementation" href="#">À propos &amp; Réglementation</a></nav><div class="flex items-center gap-3 flex-shrink-0"><div class="hidden md:flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-full"><span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span><span class="font-label-md text-label-md text-on-surface">Grand Tunis</span><span class="font-label-sm text-label-sm text-secondary bg-surface-container-lowest px-1.5 py-0.5 rounded-full">GPS Actif</span></div><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors"><span class="material-symbols-outlined text-[18px]">language</span><span class="font-label-md text-label-md uppercase font-bold">FR</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-16rem)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 py-space-xl"><div class="flex flex-col w-full gap-space-xl">
+<!-- Top Section: Header & Action Bar -->
+<div class="flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest bg-primary-fixed px-2 py-0.5 rounded font-bold">Archives &amp; Analytique</span>
+<span class="font-body-sm text-body-sm text-secondary">• Compteur officiel conforme 2024</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface mt-1 tracking-tight">Historique &amp; Mes Trajets estimés</h1>
+<p class="font-body-md text-body-md text-secondary">Suivez l'évolution de vos simulations de taxi individuel, analysez vos dépenses urbaines et rejouez vos itinéraires types.</p>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-2.5">
+<button class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg transition-all shadow-sm active:scale-95" id="btn-export" onclick="exportDataNotification()">
+<span class="material-symbols-outlined text-[18px] text-secondary">download</span>
+<span>Exporter CSV / Excel</span>
+</button>
+<button class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-surface-container hover:bg-error-container text-secondary hover:text-on-error-container font-label-lg text-label-lg transition-all active:scale-95" id="btn-clear" onclick="confirmClearHistory()">
+<span class="material-symbols-outlined text-[18px]">delete_sweep</span>
+<span>Effacer l'historique</span>
+</button>
+<a class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-container hover:bg-primary-fixed-dim text-inverse-surface font-label-lg text-label-lg font-bold transition-all shadow-[0_6px_16px_-2px_rgba(255,193,7,0.35)] active:scale-95" href="#">
+<span class="material-symbols-outlined text-[20px]">add_location_alt</span>
+<span>Nouvelle estimation</span>
+</a>
+</div>
+</div>
+<!-- Filter & Search Toolbar -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<!-- Search Bar -->
+<div class="relative flex-1 min-w-[280px]">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary text-[20px]">search</span>
+<input class="w-full pl-11 pr-4 py-2.5 rounded-lg bg-surface-container-low focus:bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-secondary focus:outline-none transition-all" id="trip-search-input" oninput="handleSearch(this.value)" placeholder="Rechercher par adresse, point de repère (ex: Tunis-Carthage, La Marsa...)" type="text"/>
+</div>
+<!-- Filter Pills -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="filter-container">
+<button class="filter-pill active px-3.5 py-2 rounded-lg font-label-md text-label-md transition-all whitespace-nowrap bg-inverse-surface text-inverse-on-surface shadow-sm font-bold" onclick="setFilter('all', this)">
+          Tous (12)
+        </button>
+<button class="filter-pill px-3.5 py-2 rounded-lg font-label-md text-label-md transition-all whitespace-nowrap bg-surface-container text-on-surface-variant hover:bg-surface-container-high" onclick="setFilter('month', this)">
+          Ce mois-ci (8)
+        </button>
+<button class="filter-pill px-3.5 py-2 rounded-lg font-label-md text-label-md transition-all whitespace-nowrap bg-surface-container text-on-surface-variant hover:bg-surface-container-high flex items-center gap-1.5" onclick="setFilter('airport', this)">
+<span class="material-symbols-outlined text-[16px]">flight</span>
+          Trajets aéroport (3)
+        </button>
+<button class="filter-pill px-3.5 py-2 rounded-lg font-label-md text-label-md transition-all whitespace-nowrap bg-surface-container text-on-surface-variant hover:bg-surface-container-high flex items-center gap-1.5" onclick="setFilter('night', this)">
+<span class="material-symbols-outlined text-[16px]">bedtime</span>
+          Tarif nuit (+50%)
+        </button>
+<button class="filter-pill px-3.5 py-2 rounded-lg font-label-md text-label-md transition-all whitespace-nowrap bg-surface-container text-on-surface-variant hover:bg-surface-container-high flex items-center gap-1.5" onclick="setFilter('fav', this)">
+<span class="material-symbols-outlined text-[16px] text-primary-container fill-1" style="font-variation-settings: 'FILL' 1;">star</span>
+          Favoris (4)
+        </button>
+</div>
+</div>
+</div>
+<!-- Key Metrics Row (4 Bento Stats Cards) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Stat 1: Total Courses -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-secondary uppercase tracking-wider">Total Trajets Simulés</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">local_taxi</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="flex items-baseline gap-2">
+<span class="font-display-price text-display-price text-on-surface">12</span>
+<span class="font-headline-sm text-headline-sm text-secondary">courses</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+<span class="font-label-sm text-label-sm">+4 comparé au mois dernier</span>
+</div>
+</div>
+<div class="absolute right-0 bottom-0 translate-x-2 translate-y-2 opacity-5 pointer-events-none">
+<span class="material-symbols-outlined text-[80px]">pin_drop</span>
+</div>
+</div>
+<!-- Stat 2: Dépense Moyenne -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-secondary uppercase tracking-wider">Dépense Moyenne / Course</span>
+<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="flex items-baseline gap-1.5">
+<span class="font-display-price text-display-price text-on-surface">7,850</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">DT</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1 text-secondary">
+<span class="material-symbols-outlined text-[16px]">analytics</span>
+<span class="font-body-sm text-body-sm">Plage type : 5,100 – 12,000 DT</span>
+</div>
+</div>
+</div>
+<!-- Stat 3: Distance Totale -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-secondary uppercase tracking-wider">Distance Cumulée</span>
+<div class="w-8 h-8 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[18px]">route</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="flex items-baseline gap-1.5">
+<span class="font-display-price text-display-price text-on-surface">118,5</span>
+<span class="font-headline-sm text-headline-sm text-secondary">km</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<div class="h-1.5 w-24 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-3/4 rounded-full"></div>
+</div>
+<span class="font-body-sm text-body-sm text-secondary">Grand Tunis</span>
+</div>
+</div>
+</div>
+<!-- Stat 4: Heures d'Affluence -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-secondary uppercase tracking-wider">Pics d'Affluence</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">08h30</span>
+<span class="font-body-md text-body-md text-secondary">&amp;</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">18h15</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1 text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+<span class="font-label-sm text-label-sm">Heures de pointe de circulation</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Primary Interactive Data Workspace: History Table & Map Context Pane -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- Left: Trips Data Table -->
+<div class="xl:col-span-8 flex flex-col gap-space-sm">
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Table Header Info Bar -->
+<div class="px-space-lg py-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-secondary">receipt_long</span>
+<span class="font-label-lg text-label-lg text-on-surface">Historique des courses calculées</span>
+<span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm px-2 py-0.5 rounded-full" id="row-counter-badge">4 affichées sur 12</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label-sm text-label-sm text-secondary">Trié par : Récent en premier</span>
+</div>
+</div>
+<!-- Desktop Trip Rows Container -->
+<div class="divide-y divide-surface-container-high overflow-x-auto" id="trips-table-body">
+<!-- Trip Row 1 -->
+<div class="trip-record p-space-lg hover:bg-surface-container-low/60 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4" data-title="Avenue Habib Bourguiba Tunis Carthage" data-type="airport">
+<div class="flex items-start gap-3.5 min-w-0 flex-1">
+<!-- Route Icon Pill -->
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex-shrink-0 flex items-center justify-center text-primary mt-0.5">
+<span class="material-symbols-outlined text-[22px]">flight_takeoff</span>
+</div>
+<!-- Locations and Meta -->
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-0.5 rounded font-medium">Aujourd'hui, 14:30</span>
+<span class="font-label-sm text-label-sm text-on-primary bg-inverse-surface px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[13px] text-primary-container">flight</span>
+                    Navette Aéroport
+                  </span>
+<button class="text-primary-container hover:scale-110 transition-transform" onclick="toggleFav(this)">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+</div>
+<!-- Destination Journey Path -->
+<div class="flex items-center gap-2 mt-1.5">
+<div class="flex items-center gap-1.5 font-headline-sm text-headline-sm text-on-surface font-bold truncate">
+<span class="truncate">Av. Habib Bourguiba</span>
+<span class="material-symbols-outlined text-secondary text-[16px] flex-shrink-0">arrow_forward</span>
+<span class="truncate text-primary">Aéroport Tunis-Carthage</span>
+</div>
+</div>
+<!-- Metrics breakdown -->
+<div class="flex items-center gap-3 mt-1.5 font-body-sm text-body-sm text-secondary flex-wrap">
+<span class="flex items-center gap-1 font-medium text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-secondary">straighten</span>
+                    10,4 km
+                  </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary">schedule</span>
+                    ~22 min de trajet
+                  </span>
+<span>•</span>
+<span class="inline-flex items-center gap-1 text-tertiary font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                    Trafic fluide
+                  </span>
+</div>
+</div>
+</div>
+<!-- Price Column & Action CTAs -->
+<div class="flex items-center justify-between md:justify-end gap-6 flex-shrink-0 pt-2 md:pt-0">
+<div class="text-right">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary block">Estimation</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">6,500 – 8,200</span>
+<span class="font-label-lg text-label-lg font-bold text-primary">DT</span>
+</div>
+<span class="font-body-sm text-body-sm text-secondary text-[11px] block">Prise en charge + péage inclus</span>
+</div>
+<!-- Action buttons -->
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1 px-3 py-2 rounded-lg bg-primary-container text-inverse-surface hover:bg-primary-fixed-dim font-label-md text-label-md font-bold transition-all shadow-sm" onclick="recalculateRoute('Avenue Habib Bourguiba', 'Aéroport Tunis-Carthage', '6,500 – 8,200 DT')" title="Rejouer le calcul">
+<span class="material-symbols-outlined text-[18px]">replay</span>
+<span class="hidden sm:inline">Rejouer</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors" onclick="inspectTrip(0)" title="Détails">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-error-container text-secondary hover:text-on-error-container transition-colors" onclick="deleteRow(this)" title="Supprimer de l'historique">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Trip Row 2 -->
+<div class="trip-record p-space-lg hover:bg-surface-container-low/60 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4" data-title="Centre Urbain Nord La Marsa Plage" data-type="night">
+<div class="flex items-start gap-3.5 min-w-0 flex-1">
+<div class="w-10 h-10 rounded-xl bg-inverse-surface flex-shrink-0 flex items-center justify-center text-primary-container mt-0.5">
+<span class="material-symbols-outlined text-[22px]">bedtime</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-0.5 rounded font-medium">Hier, 22:15</span>
+<span class="font-label-sm text-label-sm text-on-secondary bg-secondary px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[13px]">mode_night</span>
+                    Nuit (+50%)
+                  </span>
+<button class="text-secondary hover:text-primary-container transition-colors" onclick="toggleFav(this)">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+</div>
+<div class="flex items-center gap-2 mt-1.5">
+<div class="flex items-center gap-1.5 font-headline-sm text-headline-sm text-on-surface font-bold truncate">
+<span class="truncate">Centre Urbain Nord</span>
+<span class="material-symbols-outlined text-secondary text-[16px] flex-shrink-0">arrow_forward</span>
+<span class="truncate text-on-surface">La Marsa Plage</span>
+</div>
+</div>
+<div class="flex items-center gap-3 mt-1.5 font-body-sm text-body-sm text-secondary flex-wrap">
+<span class="flex items-center gap-1 font-medium text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-secondary">straighten</span>
+                    14,2 km
+                  </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary">schedule</span>
+                    ~20 min de trajet
+                  </span>
+<span>•</span>
+<span class="inline-flex items-center gap-1 text-tertiary font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                    Fluide nocturne
+                  </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-6 flex-shrink-0 pt-2 md:pt-0">
+<div class="text-right">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary block">Estimation</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">9,800 – 11,500</span>
+<span class="font-label-lg text-label-lg font-bold text-primary">DT</span>
+</div>
+<span class="font-body-sm text-body-sm text-secondary text-[11px] block">Majoration de nuit incluse</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1 px-3 py-2 rounded-lg bg-primary-container text-inverse-surface hover:bg-primary-fixed-dim font-label-md text-label-md font-bold transition-all shadow-sm" onclick="recalculateRoute('Centre Urbain Nord', 'La Marsa Plage', '9,800 – 11,500 DT')" title="Rejouer le calcul">
+<span class="material-symbols-outlined text-[18px]">replay</span>
+<span class="hidden sm:inline">Rejouer</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors" onclick="inspectTrip(1)" title="Détails">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-error-container text-secondary hover:text-on-error-container transition-colors" onclick="deleteRow(this)" title="Supprimer">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Trip Row 3 -->
+<div class="trip-record p-space-lg hover:bg-surface-container-low/60 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4" data-title="Ennasr 2 Lac 2 Tunis" data-type="day">
+<div class="flex items-start gap-3.5 min-w-0 flex-1">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex-shrink-0 flex items-center justify-center text-on-surface mt-0.5">
+<span class="material-symbols-outlined text-[22px]">wb_sunny</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-0.5 rounded font-medium">Lundi 12 Mai, 09:10</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant bg-tertiary-fixed px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[13px]">light_mode</span>
+                    Tarif Jour
+                  </span>
+<button class="text-primary-container hover:scale-110 transition-transform" onclick="toggleFav(this)">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+</div>
+<div class="flex items-center gap-2 mt-1.5">
+<div class="flex items-center gap-1.5 font-headline-sm text-headline-sm text-on-surface font-bold truncate">
+<span class="truncate">Ennasr 2</span>
+<span class="material-symbols-outlined text-secondary text-[16px] flex-shrink-0">arrow_forward</span>
+<span class="truncate text-on-surface">Les Berges du Lac 2</span>
+</div>
+</div>
+<div class="flex items-center gap-3 mt-1.5 font-body-sm text-body-sm text-secondary flex-wrap">
+<span class="flex items-center gap-1 font-medium text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-secondary">straighten</span>
+                    7,8 km
+                  </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary">schedule</span>
+                    ~18 min de trajet
+                  </span>
+<span>•</span>
+<span class="inline-flex items-center gap-1 text-primary font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                    Trafic modéré (X20)
+                  </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-6 flex-shrink-0 pt-2 md:pt-0">
+<div class="text-right">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary block">Estimation</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">5,100 – 6,400</span>
+<span class="font-label-lg text-label-lg font-bold text-primary">DT</span>
+</div>
+<span class="font-body-sm text-body-sm text-secondary text-[11px] block">Prise en charge 0.900 DT</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1 px-3 py-2 rounded-lg bg-primary-container text-inverse-surface hover:bg-primary-fixed-dim font-label-md text-label-md font-bold transition-all shadow-sm" onclick="recalculateRoute('Ennasr 2', 'Lac 2 (Tunis)', '5,100 – 6,400 DT')" title="Rejouer le calcul">
+<span class="material-symbols-outlined text-[18px]">replay</span>
+<span class="hidden sm:inline">Rejouer</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors" onclick="inspectTrip(2)" title="Détails">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-error-container text-secondary hover:text-on-error-container transition-colors" onclick="deleteRow(this)" title="Supprimer">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Trip Row 4 -->
+<div class="trip-record p-space-lg hover:bg-surface-container-low/60 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4" data-title="Menzah 6 Sidi Bou Said" data-type="day">
+<div class="flex items-start gap-3.5 min-w-0 flex-1">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex-shrink-0 flex items-center justify-center text-on-surface mt-0.5">
+<span class="material-symbols-outlined text-[22px]">wb_sunny</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container px-2 py-0.5 rounded font-medium">Dimanche 11 Mai, 19:40</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant bg-tertiary-fixed px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[13px]">light_mode</span>
+                    Tarif Jour
+                  </span>
+<button class="text-secondary hover:text-primary-container transition-colors" onclick="toggleFav(this)">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+</div>
+<div class="flex items-center gap-2 mt-1.5">
+<div class="flex items-center gap-1.5 font-headline-sm text-headline-sm text-on-surface font-bold truncate">
+<span class="truncate">Menzah 6</span>
+<span class="material-symbols-outlined text-secondary text-[16px] flex-shrink-0">arrow_forward</span>
+<span class="truncate text-on-surface">Sidi Bou Saïd (Village)</span>
+</div>
+</div>
+<div class="flex items-center gap-3 mt-1.5 font-body-sm text-body-sm text-secondary flex-wrap">
+<span class="flex items-center gap-1 font-medium text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-secondary">straighten</span>
+                    16,5 km
+                  </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary">schedule</span>
+                    ~25 min de trajet
+                  </span>
+<span>•</span>
+<span class="inline-flex items-center gap-1 text-tertiary font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                    Fluide weekend
+                  </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-6 flex-shrink-0 pt-2 md:pt-0">
+<div class="text-right">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary block">Estimation</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">10,200 – 12,000</span>
+<span class="font-label-lg text-label-lg font-bold text-primary">DT</span>
+</div>
+<span class="font-body-sm text-body-sm text-secondary text-[11px] block">Itinéraire Banlieue Nord</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1 px-3 py-2 rounded-lg bg-primary-container text-inverse-surface hover:bg-primary-fixed-dim font-label-md text-label-md font-bold transition-all shadow-sm" onclick="recalculateRoute('Menzah 6', 'Sidi Bou Saïd', '10,200 – 12,000 DT')" title="Rejouer le calcul">
+<span class="material-symbols-outlined text-[18px]">replay</span>
+<span class="hidden sm:inline">Rejouer</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors" onclick="inspectTrip(3)" title="Détails">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-error-container text-secondary hover:text-on-error-container transition-colors" onclick="deleteRow(this)" title="Supprimer">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-3">
+<span class="font-body-sm text-body-sm text-secondary">
+            Affichage de 1 à 4 sur 12 estimations enregistrées
+          </span>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary flex items-center justify-center hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-inverse-surface text-inverse-on-surface font-label-md text-label-md font-bold flex items-center justify-center">1</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary font-label-md text-label-md hover:bg-surface-container flex items-center justify-center transition-colors">2</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary font-label-md text-label-md hover:bg-surface-container flex items-center justify-center transition-colors">3</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-secondary flex items-center justify-center hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Pane: Interactive Trip Preview & Regulatory Comparison Card -->
+<div class="xl:col-span-4 flex flex-col gap-space-md">
+<!-- Active Trip Map / Visual Route Inspector Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">map</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Aperçu cartographique</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container-lowest px-2 py-0.5 rounded">Tunis, TN</span>
+</div>
+<!-- Static Location Preview Map Box -->
+<div class="relative w-full h-48 bg-surface-container-high overflow-hidden" data-location="Avenue Habib Bourguiba, Tunis, Tunisia" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBPC1DZaef2QY_687EuLv1o80YpQNQ-4g5gBmWts0fTAQCSyga03ki1jyHE57_4veIXojhhCj_2eWyK5ufT8Y2Wzgh12MLxK0qM_OLkFGUqv5D1tzZQrD_ucMIDGx3eiUGPFx-EomicOSccLvg84ucnsy-ROD2A5RI4ep9H2mBH_pIpfZvgNQno6ZvVdLXvPpZRCk6Y-_ZMK3RoDCjURetg7YVGhmzRjiwOLghw_Q'); background-size: cover; background-position: center;">
+<!-- Scrim & Floating Route Tag -->
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-transparent flex flex-col justify-end p-3">
+<div class="flex items-center justify-between text-inverse-on-surface">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="font-label-md text-label-md font-bold" id="preview-map-title">Habib Bourguiba ➔ Tunis-Carthage</span>
+</div>
+<span class="font-label-sm text-label-sm bg-inverse-surface/80 px-2 py-0.5 rounded">10,4 km</span>
+</div>
+</div>
+</div>
+<!-- Breakdown Module for the selected trajectory -->
+<div class="p-space-lg flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Décomposition du barème</span>
+<span class="font-label-sm text-label-sm text-primary font-bold bg-primary-fixed px-2 py-0.5 rounded">Tarif Ministère</span>
+</div>
+<div class="space-y-2 text-body-sm font-body-sm">
+<div class="flex justify-between items-center text-secondary">
+<span>Prise en charge initiale (au drapeau)</span>
+<span class="font-medium text-on-surface">0,900 DT</span>
+</div>
+<div class="flex justify-between items-center text-secondary">
+<span>Distance parcourue (10,4 km @ ~0,600 DT/km)</span>
+<span class="font-medium text-on-surface">~6,240 DT</span>
+</div>
+<div class="flex justify-between items-center text-secondary">
+<span>Frais d'accès / Péage aérogare</span>
+<span class="font-medium text-on-surface">1,000 DT</span>
+</div>
+<div class="flex justify-between items-center text-secondary">
+<span>Marge ralentissements &amp; feux tricolores</span>
+<span class="font-medium text-on-surface">0,500 – 1,000 DT</span>
+</div>
+<div class="pt-2 flex justify-between items-center font-headline-sm text-headline-sm text-on-surface font-bold">
+<span>Total Estimé</span>
+<span class="text-primary" id="preview-total-fare">6,500 – 8,200 DT</span>
+</div>
+</div>
+<div class="mt-2 p-3 bg-surface-container-low rounded-xl flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-tertiary flex-shrink-0">verified</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Tarification conforme au décret ministériel tunisien relatif au service public des taxis individuels du gouvernorat de Tunis, Ben Arous, Ariana et Manouba.
+            </p>
+</div>
+</div>
+</div>
+<!-- Quick Tips & Regulatory Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-3">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">gavel</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Rappel des règles compteur</span>
+</div>
+<ul class="space-y-2 font-body-sm text-body-sm text-secondary">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary mt-0.5">check_circle</span>
+<span>Le chauffeur est légalement tenu d'activer le compteur dès l'embarquement.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary mt-0.5">check_circle</span>
+<span>Majoration de nuit (+50%) appliquée automatiquement de <strong>21h00 à 05h00</strong>.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary mt-0.5">check_circle</span>
+<span>Bagage lourd ou en coffre : supplément légal de 1.000 DT.</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Bottom Privacy Banner -->
+<div class="w-full bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-full bg-surface-container flex-shrink-0 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[22px]">lock</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface font-bold">Confidentialité locale garantie</p>
+<p class="font-body-md text-body-md text-secondary">
+          Vos données de navigation et estimations restent sauvegardées localement dans votre navigateur pour préserver votre vie privée. Aucun profil de déplacement n'est revendu ou téléversé sur nos serveurs.
+        </p>
+</div>
+</div>
+<div class="flex items-center gap-2 flex-shrink-0">
+<button class="px-3.5 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md transition-colors whitespace-nowrap" onclick="purgeLocalData()">
+        Gérer le stockage local
+      </button>
+</div>
+</div>
+</div>
+<!-- Inline Interactive Script for Trip Management -->
+<script>
+  const sampleTrips = [
+    { from: 'Avenue Habib Bourguiba', to: 'Aéroport Tunis-Carthage', fare: '6,500 – 8,200 DT', dist: '10,4 km', duration: '22 min', access: '1,000 DT' },
+    { from: 'Centre Urbain Nord', to: 'La Marsa Plage', fare: '9,800 – 11,500 DT', dist: '14,2 km', duration: '20 min', access: '0,000 DT' },
+    { from: 'Ennasr 2', to: 'Les Berges du Lac 2', fare: '5,100 – 6,400 DT', dist: '7,8 km', duration: '18 min', access: '0,000 DT' },
+    { from: 'Menzah 6', to: 'Sidi Bou Saïd', fare: '10,200 – 12,000 DT', dist: '16,5 km', duration: '25 min', access: '0,000 DT' }
+  ];
+
+  function setFilter(type, btn) {
+    document.querySelectorAll('.filter-pill').forEach(b => {
+      b.classList.remove('bg-inverse-surface', 'text-inverse-on-surface', 'font-bold', 'shadow-sm');
+      b.classList.add('bg-surface-container', 'text-on-surface-variant');
+    });
+    btn.classList.add('bg-inverse-surface', 'text-inverse-on-surface', 'font-bold', 'shadow-sm');
+    btn.classList.remove('bg-surface-container', 'text-on-surface-variant');
+
+    const rows = document.querySelectorAll('.trip-record');
+    let visibleCount = 0;
+    rows.forEach(r => {
+      const rowType = r.getAttribute('data-type');
+      if (type === 'all' || rowType === type || (type === 'month') || (type === 'fav' && r.querySelector('.fill-1'))) {
+        r.classList.remove('hidden');
+        r.classList.add('flex');
+        visibleCount++;
+      } else {
+        r.classList.add('hidden');
+        r.classList.remove('flex');
+      }
+    });
+    document.getElementById('row-counter-badge').textContent = visibleCount + ' affichée(s)';
+  }
+
+  function handleSearch(query) {
+    const term = query.toLowerCase().trim();
+    const rows = document.querySelectorAll('.trip-record');
+    let count = 0;
+    rows.forEach(r => {
+      const text = r.getAttribute('data-title').toLowerCase();
+      if (text.includes(term)) {
+        r.classList.remove('hidden');
+        r.classList.add('flex');
+        count++;
+      } else {
+        r.classList.add('hidden');
+        r.classList.remove('flex');
+      }
+    });
+    document.getElementById('row-counter-badge').textContent = count + ' trouvée(s)';
+  }
+
+  function recalculateRoute(from, to, fare) {
+    alert("Rechargement du simulateur de course :\nDe : " + from + "\nÀ : " + to + "\nTarif repère : " + fare);
+  }
+
+  function inspectTrip(index) {
+    const item = sampleTrips[index];
+    if (!item) return;
+    document.getElementById('preview-map-title').textContent = item.from + ' ➔ ' + item.to;
+    document.getElementById('preview-total-fare').textContent = item.fare;
+  }
+
+  function toggleFav(btn) {
+    const star = btn.querySelector('.material-symbols-outlined');
+    if (star.style.fontVariationSettings && star.style.fontVariationSettings.includes('FILL 1')) {
+      star.style.fontVariationSettings = "'FILL' 0";
+      btn.classList.remove('text-primary-container');
+      btn.classList.add('text-secondary');
+    } else {
+      star.style.fontVariationSettings = "'FILL' 1";
+      btn.classList.add('text-primary-container');
+      btn.classList.remove('text-secondary');
+    }
+  }
+
+  function deleteRow(btn) {
+    const row = btn.closest('.trip-record');
+    if (row && confirm('Supprimer définitivement ce trajet de votre historique local ?')) {
+      row.remove();
+      const rows = document.querySelectorAll('.trip-record');
+      document.getElementById('row-counter-badge').textContent = rows.length + ' affichée(s) sur 12';
+    }
+  }
+
+  function exportDataNotification() {
+    alert("Export en cours... Vos 12 simulations ont été préparées au format CSV pour Excel (Barème Tunisien 2024).");
+  }
+
+  function confirmClearHistory() {
+    if (confirm("Voulez-vous réinitialiser et vider la totalité de vos courses enregistrées ?")) {
+      const container = document.getElementById('trips-table-body');
+      container.innerHTML = '<div class="p-8 text-center text-secondary font-body-md">Aucune course enregistrée. Votre historique est vide.</div>';
+      document.getElementById('row-counter-badge').textContent = '0 affichée';
+    }
+  }
+
+  function purgeLocalData() {
+    alert("Mémoire locale nettoyée. Vos préférences de trajets ont été réinitialisées conformément au RGPD et aux normes de protection de la vie privée.");
+  }
+</script></div></main><footer class="w-full bg-surface-container-low shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-xl mb-space-lg"><div class="md:col-span-2 flex flex-col gap-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-inverse-surface text-[18px]">local_taxi</span></div><span class="font-headline-sm text-headline-sm text-on-surface">TaxiPrix Tunisie</span></div><p class="font-body-md text-body-md text-secondary max-w-md">Outil d'estimation transparente des courses de taxi individuel en Tunisie conforme aux arrêtés du Ministère du Transport et de la Logistique. Tarification diurne et nocturne en vigueur.</p><div class="flex items-center gap-2 mt-1"><span class="material-symbols-outlined text-tertiary text-[18px]">verified_user</span><span class="font-label-md text-label-md text-on-surface-variant">Données tarifaires officielles actualisées</span></div></div><div class="flex flex-col gap-2.5"><span class="font-label-lg text-label-lg text-on-surface font-bold">Navigation</span><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Simulateur de compteur</a><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Barème kilométrique officiel</a><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Suppléments bagages &amp; aéroport</a><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Faire une réclamation</a></div><div class="flex flex-col gap-2.5"><span class="font-label-lg text-label-lg text-on-surface font-bold">Réglementation</span><p class="font-body-sm text-body-sm text-secondary">Prise en charge initiale : 0.900 DT<br/>Majoration nuit (+50%) : 21h00 - 05h00<br/>Frais bagage volumineux : 1.000 DT / unité</p><span class="font-label-sm text-label-sm text-outline mt-1">Conforme à la législation tunisienne</span></div></div><div class="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-4"><p class="font-label-md text-label-md text-secondary">© 2024 TaxiPrix TN. Plateforme citoyenne indépendante d'information tarifaire.</p><div class="flex items-center gap-6"><a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Mentions Légales</a><a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Conditions d'utilisation</a><a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Signaler un abus de compteur</a></div></div></div></footer></body></html>

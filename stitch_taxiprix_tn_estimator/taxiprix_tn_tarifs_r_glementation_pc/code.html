@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>TaxiPrix TN - Estimateur de Tarif Taxi Tunisie</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#565e77", "on-secondary-container": "#5a627b", "on-primary": "#ffffff", "secondary-container": "#d7dffd", "on-tertiary-fixed-variant": "#005236", "on-error": "#ffffff", "inverse-on-surface": "#ebf1ff", "primary-fixed-dim": "#fabd00", "on-surface-variant": "#4f4632", "inverse-surface": "#2a313d", "on-primary-container": "#6d5100", "on-primary-fixed-variant": "#5b4300", "surface-dim": "#d3daea", "surface-variant": "#dce2f3", "surface-container": "#e7eefe", "outline-variant": "#d4c5ab", "on-surface": "#151c27", "tertiary": "#006c49", "on-tertiary": "#ffffff", "outline": "#827660", "inverse-primary": "#fabd00", "on-secondary": "#ffffff", "tertiary-fixed": "#6ffbbe", "error-container": "#ffdad6", "background": "#f9f9ff", "tertiary-fixed-dim": "#4edea3", "surface": "#f9f9ff", "on-tertiary-container": "#006242", "tertiary-container": "#54e3a7", "error": "#ba1a1a", "surface-container-high": "#e2e8f8", "on-background": "#151c27", "surface-tint": "#785900", "surface-container-lowest": "#ffffff", "on-secondary-fixed": "#131b30", "primary": "#785900", "surface-bright": "#f9f9ff", "primary-container": "#ffc107", "on-secondary-fixed-variant": "#3e465e", "secondary-fixed-dim": "#bec6e3", "surface-container-low": "#f0f3ff", "secondary-fixed": "#dae2ff", "on-tertiary-fixed": "#002113", "on-primary-fixed": "#261a00", "primary-fixed": "#ffdf9e", "on-error-container": "#93000a", "surface-container-highest": "#dce2f3" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.5rem", "margin-mobile": "1rem", "space-xs": "0.25rem", "space-md": "0.75rem", "margin": "1.25rem", "gutter": "1rem", "gutter-mobile": "0.75rem", "space-lg": "1rem", "space-xl": "1.5rem" }, "fontFamily": { "body-md": [ "Inter" ], "headline-sm": [ "Space Grotesk" ], "headline-md": [ "Space Grotesk" ], "label-md": [ "Inter" ], "body-lg": [ "Inter" ], "label-lg": [ "Inter" ], "label-sm": [ "Inter" ], "body-sm": [ "Inter" ], "display-price": [ "Space Grotesk" ], "display-price-mobile": [ "Space Grotesk" ], "headline-lg": [ "Space Grotesk" ] }, "fontSize": { "body-md": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ], "headline-sm": [ "18px", { "lineHeight": "24px", "fontWeight": "600" } ], "headline-md": [ "22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" } ], "body-lg": [ "16px", { "lineHeight": "24px", "fontWeight": "500" } ], "label-lg": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" } ], "label-sm": [ "10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" } ], "body-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "400" } ], "display-price": [ "40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "display-price-mobile": [ "34px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "headline-lg": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" } ] } } } };</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><div class="flex items-center gap-3 flex-shrink-0"><div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-inverse-surface text-[24px]">local_taxi</span></div><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold">TaxiPrix</span><span class="font-headline-sm text-headline-sm tracking-tight text-primary-container bg-inverse-surface px-1.5 py-0.5 rounded text-[11px] leading-none uppercase font-bold">TN</span></div><span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Barème Officiel</span></div></div><nav class="hidden xl:flex items-center gap-1" data-active-classes="bg-surface-container-high text-on-surface font-bold rounded-lg shadow-sm"><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="estimer-un-trajet" href="#">Estimer un trajet</a><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tarifs-et-reglementation" href="#">Tarifs &amp; Réglementation</a><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="historique-des-courses" href="#">Historique des courses</a><a class="px-3.5 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="a-propos-et-reglementation" href="#">À propos &amp; Réglementation</a></nav><div class="flex items-center gap-3 flex-shrink-0"><div class="hidden md:flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-full"><span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span><span class="font-label-md text-label-md text-on-surface">Grand Tunis</span><span class="font-label-sm text-label-sm text-secondary bg-surface-container-lowest px-1.5 py-0.5 rounded-full">GPS Actif</span></div><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant transition-colors"><span class="material-symbols-outlined text-[18px]">language</span><span class="font-label-md text-label-md uppercase font-bold">FR</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-16rem)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 py-space-xl"><div class="flex flex-col w-full">
+<!-- Status & Timestamp Bar -->
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-surface-container-low px-5 py-3 rounded-xl shadow-sm">
+<div class="flex items-center gap-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-container/30 text-on-tertiary-container font-label-sm text-label-sm uppercase tracking-wider font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+        En vigueur
+      </span>
+<span class="font-body-sm text-body-sm text-secondary">
+        Arrêté ministériel interministériel du JORT N° 84/2024
+      </span>
+</div>
+<div class="flex items-center gap-4 text-secondary font-label-md text-label-md">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+        Dernière révision : 1er Novembre 2024
+      </span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-tertiary">verified</span>
+        Contrôle métrologique certifié
+      </span>
+</div>
+</div>
+<!-- Editorial Section Header -->
+<div class="relative mb-10 pb-8 border-b border-surface-container-high">
+<div class="max-w-4xl">
+<div class="flex items-center gap-2 mb-3">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Cadre Réglementaire de la République Tunisienne</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary">Ministère du Transport &amp; Ministère du Commerce</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mb-3">
+        Tarifs &amp; Barème officiel des Taxis Individuels en Tunisie
+      </h1>
+<p class="font-body-lg text-body-lg text-secondary leading-relaxed">
+        Homologué par arrêté conjoint du Ministère du Transport et du Ministère du Commerce. Les montants ci-dessous constituent les plafonds légaux stricts imposés aux taximètres étalonnés de l'ensemble du territoire national.
+      </p>
+</div>
+</div>
+<!-- Top KPI Summary Cards (3 cards across) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+<!-- Card 1 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-6 shadow-sm hover:shadow-md transition-shadow">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-primary-container/15 pointer-events-none"></div>
+<div class="flex items-center justify-between mb-4">
+<span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">01 / Démarrage</span>
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">flag</span>
+</div>
+</div>
+<span class="block font-headline-sm text-headline-sm text-on-surface mb-1">Prise en charge initiale</span>
+<div class="flex items-baseline gap-2 mb-2">
+<span class="font-display-price text-display-price text-primary font-bold tracking-tight">0,900</span>
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-bold">DT</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">
+        Dès l'abaissement du drapeau et l'enclenchement officiel du taximètre au point de départ.
+      </p>
+<div class="mt-4 pt-3 border-t border-surface-container-low flex items-center gap-1.5 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Fixe et incompressible</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-6 shadow-sm hover:shadow-md transition-shadow">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-secondary-container/20 pointer-events-none"></div>
+<div class="flex items-center justify-between mb-4">
+<span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">02 / Distance</span>
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">straighten</span>
+</div>
+</div>
+<span class="block font-headline-sm text-headline-sm text-on-surface mb-1">Tarif métrique au kilomètre</span>
+<div class="flex items-baseline gap-2 mb-2">
+<span class="font-display-price text-display-price text-on-surface font-bold tracking-tight">0,500</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold">DT / km</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">
+        Cadencé à ~79 mètres par saut de compteur (fractionnement normalisé par impulsion).
+      </p>
+<div class="mt-4 pt-3 border-t border-surface-container-low flex items-center gap-1.5 text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+<span>Étalonnage périodique obligatoire</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-6 shadow-sm hover:shadow-md transition-shadow">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-surface-container-high pointer-events-none"></div>
+<div class="flex items-center justify-between mb-4">
+<span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold">03 / Ralentissement</span>
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">hourglass_top</span>
+</div>
+</div>
+<span class="block font-headline-sm text-headline-sm text-on-surface mb-1">Heure d'attente / marche lente</span>
+<div class="flex items-baseline gap-2 mb-2">
+<span class="font-display-price text-display-price text-on-surface font-bold tracking-tight">15,000</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold">DT / h</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">
+        Appliqué en dessous de 20 km/h aux feux tricolores et lors des encombrements urbains.
+      </p>
+<div class="mt-4 pt-3 border-t border-surface-container-low flex items-center gap-1.5 text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">speed</span>
+<span>Bascule horo-kilométrique auto</span>
+</div>
+</div>
+</div>
+<!-- Visual Break / Atmosphere Banner -->
+<div class="relative rounded-2xl overflow-hidden mb-12 bg-surface-container-high">
+<div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+<div class="lg:col-span-8 p-8 lg:p-10 z-10">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-container text-on-surface font-label-sm text-label-sm font-bold uppercase tracking-wider mb-4">
+<span class="material-symbols-outlined text-[16px]">policy</span>
+          Application Territoriale
+        </div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold mb-3">
+          Un cadre unique pour les 24 gouvernorats
+        </h2>
+<p class="font-body-lg text-body-lg text-secondary max-w-2xl">
+          Du Grand Tunis à Sfax, Sousse, Bizerte et Gabès, le taxi individuel applique scrupuleusement la grille de tarification contrôlée par l'Agence Technique des Transports Terrestres (ATTT).
+        </p>
+</div>
+<div class="lg:col-span-4 h-48 lg:h-full relative overflow-hidden">
+<div class="w-full h-full bg-cover bg-center min-h-[180px]" data-alt="Photographie urbaine soignée d'un taxi jaune traditionnel circulant sur l'avenue Habib Bourguiba à Tunis avec la cathédrale Saint-Vincent-de-Paul en arrière-plan sous une lumière méditerranéenne chaleureuse, tons dorés et bleu marine profonds." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDK5P_gU857ymjakJ-zMYyKSnQxEmGmLjX_-oWTZRSvswNm22BR4_vW83MJkWTYqgMZSKQaf8fK4q4yzKcis3VmILs9B7szDJEx-mJ5p5AZ3kvAZQ45KvRlAikpKnmDQmlm3k2qm1MoNjw58_biIFnSnIn0keeVQW6Ze0pOYRzq1plZ56zNH_Fq6-T4A0g2CUT2dZekmPOJQmGmdsSu1fxv-qMPTDvjsgVsxPFkCw')">
+</div>
+<div class="absolute inset-0 bg-gradient-to-r from-surface-container-high via-surface-container-high/40 to-transparent"></div>
+</div>
+</div>
+</div>
+<!-- Grid layout below (2 columns) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
+<!-- Column 1: Majorations & Suppléments légaux -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Régime Spécifique</span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">Majorations &amp; Suppléments légaux</h2>
+</div>
+<span class="font-label-md text-label-md text-secondary bg-surface-container px-3 py-1.5 rounded-lg">4 cas répertoriés</span>
+</div>
+<!-- Card A: Tarif Nuit -->
+<div class="rounded-xl bg-surface-container-lowest p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-inverse-surface text-primary-container flex items-center justify-center flex-shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[24px]">dark_mode</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 mb-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Tarif de nuit (+50%)</h3>
+<span class="px-2.5 py-0.5 rounded-full bg-inverse-surface text-primary-container font-label-sm text-label-sm font-bold">
+                +50% sur la distance
+              </span>
+</div>
+<p class="font-body-md text-body-md text-secondary mb-3">
+              Applicable strictement de <strong class="text-on-surface font-semibold">21h00 à 05h00 du matin</strong>. La bascule du tarif jour vers le tarif nuit doit s'effectuer de manière automatique par l'horloge interne scellée du taximètre.
+            </p>
+<div class="bg-surface-container-low rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check</span>
+                Prise en charge inchangée : 0,900 DT
+              </span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">trending_up</span>
+                Tarif km majoré : 0,750 DT / km
+              </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card B: Aéroports Internationaux -->
+<div class="rounded-xl bg-surface-container-lowest p-6 shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-surface-container text-on-surface flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">flight_takeoff</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 mb-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Prise en charge aéroports internationaux</h3>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-bold">
+                +4,500 DT forfaitaire
+              </span>
+</div>
+<p class="font-body-md text-body-md text-secondary mb-3">
+              Forfait fixe d'accès additionnel applicable uniquement pour les départs depuis les terminaux aéroportuaires homologués : Tunis-Carthage, Enfidha-Hammamet, Monastir Habib Bourguiba, Djerba-Zarzis.
+            </p>
+<div class="flex items-center gap-2 text-secondary font-label-sm text-label-sm bg-surface-container-low px-3 py-2 rounded-lg">
+<span class="material-symbols-outlined text-[16px] text-outline">info</span>
+<span>Ce supplément doit être ajouté manuellement sur le compteur dès la montée à la station aéroport.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card C: Bagages encombrants -->
+<div class="rounded-xl bg-surface-container-lowest p-6 shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-surface-container text-on-surface flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">luggage</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 mb-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Bagages volumineux &amp; malles</h3>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-bold">
+                +1,000 DT / unité
+              </span>
+</div>
+<p class="font-body-md text-body-md text-secondary">
+              Applicable uniquement pour les valises rigides excédant 10 kg ou bagages occupant la quasi-totalité de l'espace du coffre arrière. Les sacs à main, sacs à dos et cabines légères ne font l'objet d'aucun supplément.
+            </p>
+</div>
+</div>
+</div>
+<!-- Card D: Péages Autoroutiers -->
+<div class="rounded-xl bg-surface-container-lowest p-6 shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-surface-container text-on-surface flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">toll</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2 mb-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Courses sur autoroute / péages</h3>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-bold">
+                Prix réel du ticket
+              </span>
+</div>
+<p class="font-body-md text-body-md text-secondary">
+              Lors d'un emprunt consenti de l'autoroute (ex: A1 Tunis-Hammamet, A4 Bizerte), le coût de la gare de péage est à la charge du passager sur présentation immédiate du reçu officiel délivré par Tunisie Autoroutes.
+            </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Column 2: Simulateur interactif & Téléchargement JORT -->
+<div class="lg:col-span-5 flex flex-col gap-6">
+<!-- Interactive Calculator Card -->
+<div class="rounded-2xl bg-surface-container-lowest p-7 shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-inverse-surface">
+<span class="material-symbols-outlined text-[18px]">calculate</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Simulateur de barème rapide</h2>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary bg-tertiary-container/20 px-2 py-0.5 rounded font-bold">Temps Réel</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mb-6">
+          Sélectionnez un palier kilométrique pour observer l'incidence exacte du barème diurne et nocturne sans temps de congestion.
+        </p>
+<!-- Distance Selector Buttons -->
+<div class="mb-6">
+<label class="block font-label-md text-label-md text-secondary uppercase tracking-wider mb-2 font-bold">Distance de la course</label>
+<div class="grid grid-cols-5 gap-2" id="distance-presets">
+<button class="calc-btn py-2 px-1 text-center rounded-lg bg-surface-container hover:bg-surface-container-high font-label-lg text-label-lg font-bold text-on-surface transition-all" data-km="3" type="button">3 km</button>
+<button class="calc-btn py-2 px-1 text-center rounded-lg bg-surface-container hover:bg-surface-container-high font-label-lg text-label-lg font-bold text-on-surface transition-all" data-km="5" type="button">5 km</button>
+<button class="calc-btn py-2 px-1 text-center rounded-lg bg-inverse-surface text-primary-container font-label-lg text-label-lg font-bold transition-all shadow-sm" data-km="10" type="button">10 km</button>
+<button class="calc-btn py-2 px-1 text-center rounded-lg bg-surface-container hover:bg-surface-container-high font-label-lg text-label-lg font-bold text-on-surface transition-all" data-km="15" type="button">15 km</button>
+<button class="calc-btn py-2 px-1 text-center rounded-lg bg-surface-container hover:bg-surface-container-high font-label-lg text-label-lg font-bold text-on-surface transition-all" data-km="20" type="button">20 km</button>
+</div>
+</div>
+<!-- Surcharge Quick Modifiers -->
+<div class="grid grid-cols-2 gap-3 mb-6">
+<button class="flex items-center gap-2 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-left" id="toggle-airport" type="button">
+<span class="material-symbols-outlined text-[20px] text-secondary">flight</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-bold">Aéroport (+4.5 DT)</span>
+<span class="font-label-sm text-label-sm text-secondary" id="airport-status">Inactif</span>
+</div>
+</button>
+<button class="flex items-center gap-2 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-left" id="toggle-luggage" type="button">
+<span class="material-symbols-outlined text-[20px] text-secondary">luggage</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-bold">Bagage (+1.0 DT)</span>
+<span class="font-label-sm text-label-sm text-secondary" id="luggage-status">0 unité</span>
+</div>
+</button>
+</div>
+<!-- Comparative Display Box -->
+<div class="rounded-xl bg-surface-container p-5 mb-6">
+<div class="grid grid-cols-2 gap-4 divide-x divide-outline-variant/30">
+<!-- Day Fare -->
+<div class="pr-2">
+<div class="flex items-center gap-1.5 text-secondary font-label-md text-label-md mb-1">
+<span class="material-symbols-outlined text-[16px] text-primary">light_mode</span>
+<span>Tarif Jour (05h-21h)</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-display-price text-display-price text-on-surface font-bold" id="price-day">5,900</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold">DT</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary block mt-1">Prise en charge + 0,500/km</span>
+</div>
+<!-- Night Fare -->
+<div class="pl-4">
+<div class="flex items-center gap-1.5 text-secondary font-label-md text-label-md mb-1">
+<span class="material-symbols-outlined text-[16px] text-primary-container">dark_mode</span>
+<span>Tarif Nuit (+50%)</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-display-price text-display-price text-primary font-bold" id="price-night">8,400</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">DT</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary block mt-1">Prise en charge + 0,750/km</span>
+</div>
+</div>
+<!-- Formula Detail -->
+<div class="mt-4 pt-3 border-t border-surface-container-high/60 flex items-center justify-between text-secondary font-label-sm text-label-sm">
+<span>Détail calcul jour (<span id="calc-km-label">10</span> km) :</span>
+<span class="font-mono text-on-surface">0.900 + (<span id="calc-formula">10 × 0.500</span>) = <strong id="calc-subtotal">5.900 DT</strong></span>
+</div>
+</div>
+<div class="flex items-center gap-2 text-secondary font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+<span>Hors aléas de circulation et temps d'arrêt prolongés.</span>
+</div>
+</div>
+<!-- Downloadable PDF Document Card -->
+<div class="rounded-2xl bg-surface-container p-6 flex flex-col justify-between">
+<div class="flex items-start gap-4 mb-4">
+<div class="w-12 h-12 rounded-xl bg-error-container text-on-error-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[26px]">picture_as_pdf</span>
+</div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Arrêté Ministériel Officiel</h3>
+<span class="font-label-sm text-label-sm bg-surface-container-lowest px-2 py-0.5 rounded text-secondary font-mono font-bold">PDF • 1.4 Mo</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">
+              Texte intégral paru au Journal Officiel de la République Tunisienne (JORT) régissant la tarification unifiée du transport public de personnes par taxi individuel.
+            </p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-surface-container-high">
+<span class="font-label-sm text-label-sm text-secondary">Référence légale certifiée</span>
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-on-surface text-surface hover:bg-inverse-surface font-label-lg text-label-lg font-bold transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Télécharger le décret JORT</span>
+</button>
+</div>
+</div>
+<!-- Métrologie Légale Stamp -->
+<div class="rounded-xl bg-surface-container-low p-4 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="block font-label-md text-label-md text-on-surface font-bold">Plombage et Vignette du Compteur</span>
+<p class="font-body-sm text-body-sm text-secondary truncate">
+            Tout taximètre doit afficher la vignette annuelle verte attestant du calibrage légal des engrenages.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Full-width Legal Rights Section -->
+<div class="rounded-2xl bg-surface-container-lowest p-8 lg:p-10 shadow-sm mb-8">
+<div class="max-w-3xl mb-8">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-bold uppercase tracking-wider mb-3">
+<span class="material-symbols-outlined text-[16px] text-tertiary">gavel</span>
+        Protection du Consommateur
+      </div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mb-2">
+        Vos droits fondamentaux en tant qu'usager de taxi individuel
+      </h2>
+<p class="font-body-lg text-body-lg text-secondary">
+        La réglementation tunisienne confère au client des droits inaliénables garantissant la transparence, la sécurité et l'intégrité de la prestation.
+      </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+<!-- Right 1 -->
+<div class="rounded-xl bg-surface-container-low p-6 flex flex-col justify-between">
+<div>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-4">
+<span class="material-symbols-outlined text-[22px]">timer</span>
+</div>
+<span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold mb-1 block">Article 1</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-2">Activation impérative du compteur</h3>
+<p class="font-body-md text-body-md text-secondary leading-relaxed">
+            Le chauffeur a l'obligation absolue d'enclencher le taximètre dès le départ. La proposition d'un "forfait verbal" ou la course au compteur éteint constitue une infraction pénale grave passible de retrait immédiat d'autorisation.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container flex items-center gap-2 text-error font-label-md text-label-md font-bold">
+<span class="material-symbols-outlined text-[16px]">block</span>
+<span>Interdiction des forfaits arbitraires</span>
+</div>
+</div>
+<!-- Right 2 -->
+<div class="rounded-xl bg-surface-container-low p-6 flex flex-col justify-between">
+<div>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface mb-4">
+<span class="material-symbols-outlined text-[22px]">group_off</span>
+</div>
+<span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold mb-1 block">Article 2</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-2">Refus des courses partagées non consenties</h3>
+<p class="font-body-md text-body-md text-secondary leading-relaxed">
+            Le taxi individuel est privatif pour la durée convenue de la course. Le conducteur ne peut sous aucun prétexte embarquer un tiers sans le consentement préalable et explicite du passager initial.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container flex items-center gap-2 text-tertiary font-label-md text-label-md font-bold">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>Exclusivité totale du trajet</span>
+</div>
+</div>
+<!-- Right 3 -->
+<div class="rounded-xl bg-surface-container-low p-6 flex flex-col justify-between">
+<div>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-error mb-4">
+<span class="material-symbols-outlined text-[22px]">contact_phone</span>
+</div>
+<span class="font-label-md text-label-md uppercase tracking-wider text-secondary font-bold mb-1 block">Article 3</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-2">Recours, signalements et urgences</h3>
+<p class="font-body-md text-body-md text-secondary leading-relaxed mb-4">
+            En cas de contestation, relevez le numéro d'autorisation communal (inscrit sur les portières) ou l'immatriculation du véhicule, puis alertez les services compétents.
+          </p>
+<div class="flex flex-col gap-2 font-label-md text-label-md">
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<span class="text-secondary">Police de circulation :</span>
+<strong class="text-on-surface font-bold">197</strong>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<span class="text-secondary">Direction Transports Terrestres :</span>
+<strong class="text-on-surface font-bold">71 905 026</strong>
+</div>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container flex items-center gap-2 text-secondary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-tertiary">shield</span>
+<span>Procédure de constat d'infraction</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Client-side Interactive Calculator Logic -->
+<script>
+    (function initFareCalculator() {
+      const BASE_DROP = 0.900;
+      const KM_DAY = 0.500;
+      const KM_NIGHT = 0.750; // +50% on km fare
+      const AIRPORT_FEE = 4.500;
+      const LUGGAGE_FEE = 1.000;
+
+      let currentKm = 10;
+      let hasAirport = false;
+      let luggageCount = 0;
+
+      const buttons = document.querySelectorAll('#distance-presets button');
+      const toggleAirport = document.getElementById('toggle-airport');
+      const toggleLuggage = document.getElementById('toggle-luggage');
+      const airportStatus = document.getElementById('airport-status');
+      const luggageStatus = document.getElementById('luggage-status');
+      const priceDayEl = document.getElementById('price-day');
+      const priceNightEl = document.getElementById('price-night');
+      const calcKmLabel = document.getElementById('calc-km-label');
+      const calcFormula = document.getElementById('calc-formula');
+      const calcSubtotal = document.getElementById('calc-subtotal');
+
+      function formatDT(val) {
+        return val.toFixed(3).replace('.', ',');
+      }
+
+      function updateCalculation() {
+        const extraFee = (hasAirport ? AIRPORT_FEE : 0) + (luggageCount * LUGGAGE_FEE);
+        const dayTotal = BASE_DROP + (currentKm * KM_DAY) + extraFee;
+        const nightTotal = BASE_DROP + (currentKm * KM_NIGHT) + extraFee;
+
+        priceDayEl.textContent = formatDT(dayTotal);
+        priceNightEl.textContent = formatDT(nightTotal);
+
+        calcKmLabel.textContent = currentKm;
+        
+        let formulaText = currentKm + ' × 0.500';
+        if (extraFee > 0) {
+          formulaText += ' + ' + extraFee.toFixed(3) + ' (suppl.)';
+        }
+        calcFormula.textContent = formulaText;
+        calcSubtotal.textContent = formatDT(dayTotal) + ' DT';
+      }
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => {
+            b.className = 'calc-btn py-2 px-1 text-center rounded-lg bg-surface-container hover:bg-surface-container-high font-label-lg text-label-lg font-bold text-on-surface transition-all';
+          });
+          btn.className = 'calc-btn py-2 px-1 text-center rounded-lg bg-inverse-surface text-primary-container font-label-lg text-label-lg font-bold transition-all shadow-sm';
+          currentKm = parseFloat(btn.getAttribute('data-km')) || 10;
+          updateCalculation();
+        });
+      });
+
+      toggleAirport.addEventListener('click', () => {
+        hasAirport = !hasAirport;
+        if (hasAirport) {
+          toggleAirport.classList.add('bg-primary-container/20');
+          airportStatus.textContent = 'Actif (+4.500 DT)';
+          airportStatus.classList.add('text-primary', 'font-bold');
+        } else {
+          toggleAirport.classList.remove('bg-primary-container/20');
+          airportStatus.textContent = 'Inactif';
+          airportStatus.classList.remove('text-primary', 'font-bold');
+        }
+        updateCalculation();
+      });
+
+      toggleLuggage.addEventListener('click', () => {
+        luggageCount = (luggageCount + 1) % 3; // Cycle: 0, 1, 2
+        if (luggageCount > 0) {
+          toggleLuggage.classList.add('bg-primary-container/20');
+          luggageStatus.textContent = luggageCount + ' unité(s) (+' + luggageCount + '.000 DT)';
+          luggageStatus.classList.add('text-primary', 'font-bold');
+        } else {
+          toggleLuggage.classList.remove('bg-primary-container/20');
+          luggageStatus.textContent = '0 unité';
+          luggageStatus.classList.remove('text-primary', 'font-bold');
+        }
+        updateCalculation();
+      });
+
+      // Initial execution
+      updateCalculation();
+    })();
+  </script>
+</div></div></main><footer class="w-full bg-surface-container-low shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-xl mb-space-lg"><div class="md:col-span-2 flex flex-col gap-3"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-inverse-surface text-[18px]">local_taxi</span></div><span class="font-headline-sm text-headline-sm text-on-surface">TaxiPrix Tunisie</span></div><p class="font-body-md text-body-md text-secondary max-w-md">Outil d'estimation transparente des courses de taxi individuel en Tunisie conforme aux arrêtés du Ministère du Transport et de la Logistique. Tarification diurne et nocturne en vigueur.</p><div class="flex items-center gap-2 mt-1"><span class="material-symbols-outlined text-tertiary text-[18px]">verified_user</span><span class="font-label-md text-label-md text-on-surface-variant">Données tarifaires officielles actualisées</span></div></div><div class="flex flex-col gap-2.5"><span class="font-label-lg text-label-lg text-on-surface font-bold">Navigation</span><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Simulateur de compteur</a><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Barème kilométrique officiel</a><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Suppléments bagages &amp; aéroport</a><a class="font-body-md text-body-md text-secondary hover:text-on-surface transition-colors" href="#">Faire une réclamation</a></div><div class="flex flex-col gap-2.5"><span class="font-label-lg text-label-lg text-on-surface font-bold">Réglementation</span><p class="font-body-sm text-body-sm text-secondary">Prise en charge initiale : 0.900 DT<br/>Majoration nuit (+50%) : 21h00 - 05h00<br/>Frais bagage volumineux : 1.000 DT / unité</p><span class="font-label-sm text-label-sm text-outline mt-1">Conforme à la législation tunisienne</span></div></div><div class="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-4"><p class="font-label-md text-label-md text-secondary">© 2024 TaxiPrix TN. Plateforme citoyenne indépendante d'information tarifaire.</p><div class="flex items-center gap-6"><a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Mentions Légales</a><a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Conditions d'utilisation</a><a class="font-label-md text-label-md text-secondary hover:text-on-surface transition-colors" href="#">Signaler un abus de compteur</a></div></div></div></footer></body></html>

@@ -1,0 +1,327 @@
+# Contexte du projet TaxiPrix TN
+
+## Produit
+
+TaxiPrix TN estime le prix d'une course en taxi individuel en Tunisie a partir
+d'un point de depart et d'une destination. Le backend recherche les adresses,
+calcule l'itineraire routier, applique les multiplicateurs horaires puis estime
+une fourchette de prix en dinars tunisiens (TND).
+
+## Monorepo
+
+- `backend/` : API FastAPI, Python 3.12.
+- `frontend/` : interface React 19 + Vite + TypeScript strict + Tailwind CSS v4.
+- `stitch_taxiprix_tn_estimator/` : maquettes HTML et captures de reference
+  (variantes mobile et bureau pour les quatre ecrans).
+
+## Regles produit et techniques
+
+- Toute l'interface utilisateur est en francais.
+- Le code, les noms de variables, les noms de fonctions et les commentaires sont
+  en anglais.
+- Devise : dinar tunisien (TND).
+- Les montants sont stockes en millimes entiers dans le code et l'API
+  (1 TND = 1 000 millimes) pour eviter les erreurs de flottants.
+- Les montants sont formates cote affichage sous la forme `6,850 DT`.
+- Les tarifs ne sont jamais codes en dur dans la logique metier : ils vivent dans
+  `backend/config/tariffs.json`.
+- Le calcul tarifaire est une fonction pure, sans acces HTTP ni acces fichier.
+- Les routes restent minces : validation Pydantic, injection de dependances,
+  appel des services.
+- Le typage Python est explicite et strict.
+- Les cles API ne doivent jamais etre journalisees ni exposees dans une reponse.
+  La cle ORS est un `SecretStr` et part uniquement dans l'en-tete `Authorization`.
+- Les champs d'attente peuvent etre `null` ; dans ce cas l'attente est ignoree et
+  un avertissement est renvoye dans la reponse.
+- Les tests ne doivent jamais effectuer d'appel reseau reel : `respx` intercepte
+  Nominatim et OpenRouteService.
+
+## Architecture backend
+
+```text
+backend/
+  app/
+    api/
+      dependencies.py      # settings, tarifs et services depuis app.state
+      routes.py            # 4 endpoints HTTP
+    core/
+      config.py            # settings pydantic-settings + CORS
+      errors.py            # ServiceError et sous-classes avec statuts HTTP
+      http.py              # HTTP_TIMEOUT_SECONDS = 10
+      logging.py           # configuration du logging
+    models/
+      estimate.py          # EstimateRequest, FareEstimate, EstimateResponse
+      geocoding.py         # GeocodeResult
+      health.py            # HealthResponse
+      location.py          # Coordinates, bornes Tunisie
+      route.py             # RouteResult, RouteGeometry GeoJSON
+      tariffs.py           # Tariffs, TrafficMultiplier, suppléments et zones
+    services/
+      fare.py              # estimate_fare() pur, suppléments, arrondi demi-superieur
+      geocoding.py         # Nominatim + TTLCache + AsyncRateLimiter
+      rate_limiter.py      # 1 requete/seconde pour Nominatim
+      route_estimate.py    # orchestration trafic + tarif + geometrie
+      routing.py           # OpenRouteService driving-car
+      tariff_repository.py # chargement et validation de tariffs.json
+      traffic.py           # heure locale Tunisie et multiplicateur
+    main.py                # lifespan, clients HTTP, CORS, handlers
+  config/
+    tariffs.json
+  tests/
+  .env.example
+  pytest.ini
+  requirements.txt
+```
+
+## Architecture frontend
+
+```text
+frontend/
+  src/
+    components/
+      AppShell.tsx         # skip link, header, outlet, footer, bottom nav
+      AppHeader.tsx        # en-tete mobile/bureau et navigation
+      BottomNav.tsx        # navigation mobile (Estimer, Tarifs, Historique)
+      AppFooter.tsx        # pied de page bureau, attributions OSM/ORS
+      Logo.tsx
+      MapView.tsx          # Leaflet, tuiles OSM, marqueurs, trace, controles
+      PlaceAutocomplete.tsx# combobox ARIA, debounce 400 ms, position GPS
+      ErrorAlert.tsx       # erreur francaise avec reessai optionnel
+      Spinner.tsx
+      Skeleton.tsx
+    hooks/
+      useDebounce.ts
+      useGeocodeSearch.ts  # recherche annulable et etat derive
+      useTariffs.ts
+    pages/
+      EstimatePage.tsx     # carte, formulaire, forcage des suppléments
+      ResultPage.tsx       # carte + bottom sheet / colonne bureau
+      HistoryPage.tsx      # structure et etat vide uniquement
+      TariffsPage.tsx      # donnees reelles de GET /tariffs
+    services/
+      api.ts               # client typé, ApiError, messages francais
+    types/
+      api.ts               # contrat aligne sur les modeles Pydantic
+    utils/
+      format.ts            # TND, distance, duree, horaires
+      estimateSession.ts   # sessionStorage du dernier resultat
+    App.tsx                # BrowserRouter et routes
+    index.css              # tokens Tailwind et integration Leaflet
+    main.tsx
+  .env.example
+  index.html
+  vite.config.ts
+```
+
+Routes : `/` (Estimer), `/resultat`, `/historique`, `/tarifs`. Toute autre URL
+redirige vers `/`.
+
+## Regles frontend
+
+- Interface 100 % francaise, y compris les erreurs et les etats vides.
+- TypeScript strict, aucun `any`, composants reutilisables et typés.
+- Couleurs de la maquette : jaune taxi `#FFC107`, bleu nuit `#1A2238`, canvas
+  `#F7F8FA`. Tokens declares dans `src/index.css` via `@theme`.
+- Typographie : Space Grotesk pour les titres et prix, Inter pour le texte.
+- Mobile-first : carte et saisie empilees sur mobile, deux colonnes sur bureau
+  a partir de `lg`.
+- Cibles tactiles d'au moins 44 px, libelles visibles, focus visible, contraste
+  WCAG 2.1 AA. Audit axe obligatoire apres toute modification d'ecran.
+- L'autocompletion appelle le backend (`GET /geocode/search`), jamais Nominatim
+  directement.
+- Les montants restent en millimes entiers dans l'API et les types ; seul
+  `utils/format.ts` produit `6,850 DT`. La fourchette est arrondie a 0,1 DT.
+- Aucune donnee fictive : pas d'historique simule, pas de surcharge inventee, pas
+  de tarif code en dur. L'ecran Tarifs affiche l'API telle quelle.
+- Le dernier resultat vit dans `sessionStorage` (`taxiprix:last-estimate`) car
+  l'API est sans etat et le bouton d'enregistrement est encore desactive.
+- Leaflet est confine dans un contexte d'empilement (`relative z-0`) pour que les
+  surcouches de l'interface restent au-dessus des panes de la carte.
+- `VITE_API_URL` (defaut `http://127.0.0.1:8000`) est la seule configuration
+  frontend. Aucun secret ne doit y figurer.
+
+## Services externes
+
+### Nominatim
+
+- URL : `https://nominatim.openstreetmap.org/search`.
+- Parametres : `countrycodes=tn`, `limit=5`, `format=jsonv2`.
+- User-Agent obligatoire depuis `NOMINATIM_USER_AGENT`.
+- Rate limiter interne : une requete non cachee maximum par seconde.
+- Cache memoire `cachetools.TTLCache`, duree `CACHE_TTL_SECONDS`.
+- Endpoint expose : `GET /geocode/search?q=...`.
+- Reponse : `[{label, lat, lon}]`.
+
+### OpenRouteService
+
+- URL : `https://api.openrouteservice.org/v2/directions/driving-car/geojson`.
+- Cle : `ORS_API_KEY`, envoyee dans `Authorization`, jamais loguee.
+- Retour : distance, duree et geometrie GeoJSON `LineString`.
+- Endpoint expose : `POST /estimate`.
+- Timeout : 10 secondes.
+- Sans cle, l'application demarre encore et `/estimate` renvoie 503.
+
+## API actuelle
+
+- `GET /health`
+- `GET /tariffs`
+- `GET /geocode/search?q=...`
+- `POST /estimate`
+
+Body `/estimate` :
+
+```json
+{
+  "origin": {"lat": 36.8065, "lon": 10.1815},
+  "destination": {"lat": 36.8510, "lon": 10.2272},
+  "departure_time": "2026-11-16T07:30:00",
+  "force_night_surcharge": null,
+  "force_airport_surcharge": null,
+  "luggage_count": 0
+}
+```
+
+`departure_time`, `force_night_surcharge` et `force_airport_surcharge` sont
+optionnels. `luggage_count` vaut 0 par defaut. Sans fuseau, l'heure est
+interpretee en heure locale tunisienne. Les coordonnees sont validees dans les
+bornes de la Tunisie. La reponse contient `price_min`, `price_max`, `breakdown`,
+`distance_km`, `duration_min`, `warnings` et `route_geometry`. Les montants sont
+en millimes.
+
+## Trafic
+
+`tariffs.json` contient :
+
+```json
+"traffic_multipliers": [
+  {"start": "07:00", "end": "09:00", "multiplier": 1.4},
+  {"start": "16:30", "end": "19:00", "multiplier": 1.4}
+]
+```
+
+- Les plages sont locales, la fin est exclusive et le modele refuse les
+  chevauchements et les multiplicateurs inferieurs a 1.
+- La duree ORS est multipliee avant l'appel a `estimate_fare`.
+- ORS ne fournit pas de trafic temps reel : chaque reponse `/estimate` inclut un
+  avertissement.
+- Le prix actuel etant base sur la distance, le multiplicateur modifie la duree
+  affichee mais pas directement le prix.
+- Le fuseau tunisien est fixe a UTC+1, sans heure d'ete (regle en vigueur depuis
+  2009), pour eviter une dependance systeme a `tzdata`.
+
+## Suppléments
+
+`tariffs.json` contient un bloc `surcharges` avec trois entrees :
+
+```json
+"night": {"enabled": false, "verified": false,
+          "value": {"percentage": null, "start": null, "end": null}},
+"airport": {"enabled": false, "verified": false,
+            "value": {"amount_millimes": null, "zones": []}},
+"luggage": {"enabled": false, "verified": false,
+            "value": {"amount_per_bag_millimes": null}}
+```
+
+Regles :
+
+- Un supplément n'est applique que si `enabled` est vrai et que son montant ou
+  pourcentage est renseigne. `verified` ne conditionne pas l'application, mais
+  `false` ajoute un avertissement « Supplément non vérifié ».
+- Les trois suppléments sont actuellement desactives, non verifies et sans
+  montant : aucun ne doit etre applique en l'etat.
+- Nuit : majoration en pourcentage du sous-total base + distance + attente,
+  detectee avec l'heure locale de depart. La plage peut traverser minuit
+  (22:00-05:00), la fin est exclusive.
+- Aeroport : montant fixe applique une seule fois si le depart ou la destination
+  est dans le rayon d'une zone (Tunis-Carthage, Monastir, Djerba-Zarzis,
+  Sfax-Thyna, Enfidha-Hammamet). Coordonnees et rayons sont modifiables.
+- Bagages : montant fixe multiplie par `luggage_count`.
+- Le body `/estimate` accepte `force_night_surcharge`,
+  `force_airport_surcharge` et `luggage_count`. Un forcage ne peut jamais
+  appliquer un montant absent : la reponse ajoute alors un avertissement
+  « non configuré ».
+- Chaque supplément applique figure dans `breakdown.surcharges` avec un libelle
+  francais et son montant en millimes.
+- Le frontend expose trois cases a cocher (Nuit, Aeroport, Bagages) et un
+  compteur de bagages ; les avertissements sont affiches dans le resultat.
+
+## Gestion des erreurs
+
+`ServiceError` et ses sous-classes portent un statut HTTP et un code stable. Le
+handler FastAPI renvoie `{"detail": "message francais", "code": "..."}`.
+
+- Timeout : 504.
+- Quota (403/429) ou ORS non configure : 503.
+- Cle ORS invalide (401) : 503.
+- Aucun itineraire : 422.
+- Coordonnees hors Tunisie ou requete invalide : 422.
+- Reponse externe invalide ou service indisponible : 502.
+
+## Commandes
+
+Depuis `backend/` :
+
+```bash
+python -m pip install -r requirements.txt
+uvicorn app.main:app --reload
+pytest
+pytest --cov=app.services.fare --cov-report=term-missing
+```
+
+Documentation interactive : `http://127.0.0.1:8000/docs`.
+
+Depuis `frontend/` :
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+npm run build
+npm run lint
+```
+
+Le frontend attend l'API sur `http://127.0.0.1:8000` (`VITE_API_URL`). Les deux
+serveurs doivent tourner pour la recette.
+
+## Etat actuel
+
+- Etape 1 terminee : socle backend, tarifs, tests et documentation.
+- Etape 2 terminee : geocodage Nominatim, routing ORS, trafic horaire, nouveaux
+  modeles, erreurs francaises et tests mockes.
+- Etape 3 terminee : frontend responsive construit d'apres les maquettes Stitch,
+  quatre ecrans, carte Leaflet/OSM, autocompletion, resultat persiste en session,
+  accessibilite et documentation.
+- Etape 4 terminee : configuration des supplements nuit/aeroport/bagages,
+  detection automatique, forcage via `/estimate`, lignes de detail dans
+  `breakdown.surcharges`, avertissements et cases a cocher frontend.
+- Verification du 2026-11-15 :
+  - 97 tests pytest passent sans appel reseau ;
+  - couverture de `app/services/fare.py` : 100 %, aucune ligne manquante ;
+  - `npm run build` passe (TypeScript strict + build Vite) ;
+  - `npm run lint` retourne 0 avertissement et 0 erreur ;
+  - axe ne signale aucune violation WCAG 2.1 AA sur l'estimation et le resultat,
+    en 390 × 844 et 1440 × 1000 ;
+  - geocodage reel verifie (5 suggestions pour une adresse a Tunis) et erreur 503
+    reelle affichee en francais sans `ORS_API_KEY` ;
+  - parcours de resultat valide avec une reponse `/estimate` simulee : les trois
+    supplements apparaissent dans le detail et les avertissements
+    « Supplement non verifie » sont visibles ;
+  - le body envoye par le frontend contient bien `force_night_surcharge`,
+    `force_airport_surcharge` et `luggage_count: 2`.
+- Le format reel de Nominatim a ete verifie manuellement et le parsing du
+  service geocoding fonctionne. Les libelles peuvent rester multilingues selon
+  les donnees OpenStreetMap.
+- Point de reference mocke : trajet de 9 km, duree 20 min, pointe a 1,4, prix
+  de 6 254 a 7 505 millimes.
+- La recette reelle Tunis Centre vers aeroport Tunis-Carthage n'a pas encore ete
+  executee : `ORS_API_KEY` n'est pas present dans l'environnement local.
+- L'historique est structurel seulement ; le bouton « Enregistrer le trajet »
+  reste desactive jusqu'a l'etape 6.
+- Les frais d'attente et les trois supplements restent a zero tant que leurs
+  montants officiels ne sont pas verifies et renseignes. Les zones aeroport et
+  leurs rayons sont deja modifiables.
+
+## Consigne de maintenance
+
+Mettre ce fichier a jour a chaque etape du projet, notamment l'etat actuel, les
+decisions d'architecture et les commandes.
