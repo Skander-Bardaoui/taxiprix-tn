@@ -11,12 +11,11 @@ import {
   Plus,
   ShieldCheck,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { ErrorAlert } from '../components/ErrorAlert'
-import { MapView } from '../components/MapView'
 import { PlaceAutocomplete } from '../components/PlaceAutocomplete'
 import { Spinner } from '../components/Spinner'
 import {
@@ -26,6 +25,8 @@ import {
 } from '../services/api'
 import type { GeocodeResult, SelectedPlace } from '../types/api'
 import { saveEstimateSession } from '../utils/estimateSession'
+
+const MapView = lazy(() => import('../components/MapView'))
 
 interface WaypointState {
   query: string
@@ -277,20 +278,29 @@ export function EstimatePage() {
     <div className="mx-auto w-full max-w-[1440px] lg:px-8 lg:py-8">
       <div className="lg:grid lg:grid-cols-[minmax(380px,440px)_minmax(0,1fr)] lg:items-start lg:gap-7">
         <div className="relative z-0 h-[38dvh] min-h-[270px] max-h-[420px] w-full lg:sticky lg:top-24 lg:order-2 lg:h-[calc(100dvh-8rem)] lg:max-h-none lg:min-h-[520px] lg:overflow-hidden lg:rounded-2xl lg:shadow-card">
-          <MapView
-            origin={
-              origin.place
-                ? { lat: origin.place.lat, lon: origin.place.lon }
-                : null
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="h-full w-full animate-pulse bg-soft-high"
+              />
             }
-            destination={
-              destination.place
-                ? { lat: destination.place.lat, lon: destination.place.lon }
-                : null
-            }
-            originLabel={origin.place?.label}
-            destinationLabel={destination.place?.label}
-          />
+          >
+            <MapView
+              origin={
+                origin.place
+                  ? { lat: origin.place.lat, lon: origin.place.lon }
+                  : null
+              }
+              destination={
+                destination.place
+                  ? { lat: destination.place.lat, lon: destination.place.lon }
+                  : null
+              }
+              originLabel={origin.place?.label}
+              destinationLabel={destination.place?.label}
+            />
+          </Suspense>
           <div className="pointer-events-none absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-navy shadow-card backdrop-blur">
             <span
               className="h-2 w-2 rounded-full bg-origin"

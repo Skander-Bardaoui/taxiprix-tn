@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(16);
+select plan(18);
 
 insert into auth.users (
   id,
@@ -108,6 +108,29 @@ values (
   'Trajet B'
 );
 
+insert into public.tariffs (
+  id,
+  active,
+  last_update,
+  base_fare_millimes,
+  step_millimes,
+  step_meters,
+  range_factor_min,
+  range_factor_max,
+  surcharges
+)
+values (
+  '00000000-0000-4000-8000-000000000002',
+  false,
+  '2021-01-01',
+  500,
+  30,
+  100,
+  1.0,
+  1.2,
+  '{}'::jsonb
+);
+
 set local role authenticated;
 set local request.jwt.claims =
   '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
@@ -116,6 +139,12 @@ select is(
   (select count(*) from public.tariffs),
   1::bigint,
   'A can read the public active tariffs'
+);
+
+select is(
+  (select count(*) from public.tariffs where active = false),
+  0::bigint,
+  'A cannot read inactive tariffs'
 );
 
 select is(
@@ -243,6 +272,19 @@ select lives_ok(
       'Trajet A'
     )$$,
   'A can save a trip for their own estimate'
+);
+
+select throws_ok(
+  $$insert into public.trips (
+      estimate_id,
+      actual_price_millimes
+    ) values (
+      'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa',
+      6400
+    )$$,
+  '23505',
+  null,
+  'A cannot save two trips for the same estimate'
 );
 
 select is(

@@ -7,7 +7,11 @@ import {
   UpstreamTimeoutError,
   UpstreamUnavailableError,
 } from '../_shared/errors.ts'
-import { ORS_GEOCODE_URL, createOrsClient } from '../_shared/ors.ts'
+import {
+  MAX_ROUTE_GEOMETRY_POINTS,
+  ORS_GEOCODE_URL,
+  createOrsClient,
+} from '../_shared/ors.ts'
 import { assertEquals, assertRejects } from './asserts.ts'
 import { TUNIS_CARTHAGE, TUNIS_CENTRE } from './helpers.ts'
 
@@ -229,6 +233,27 @@ Deno.test('rejects invalid upstream payloads', async () => {
   )
   await assertRejects(
     () => invalidSummary.route(TUNIS_CENTRE, TUNIS_CARTHAGE),
+    UpstreamInvalidResponseError,
+  )
+
+  const oversizedGeometry = createOrsClient('key', async () =>
+    jsonResponse({
+      features: [
+        {
+          properties: { summary: { distance: 9000, duration: 1200 } },
+          geometry: {
+            type: 'LineString',
+            coordinates: Array.from(
+              { length: MAX_ROUTE_GEOMETRY_POINTS + 1 },
+              () => [10, 36],
+            ),
+          },
+        },
+      ],
+    }),
+  )
+  await assertRejects(
+    () => oversizedGeometry.route(TUNIS_CENTRE, TUNIS_CARTHAGE),
     UpstreamInvalidResponseError,
   )
 })

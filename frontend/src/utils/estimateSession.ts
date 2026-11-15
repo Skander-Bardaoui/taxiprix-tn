@@ -84,6 +84,20 @@ export function loadEstimateSession(): EstimateSession | null {
   return null
 }
 
+export function persistSavedPrice(
+  estimateId: string,
+  actualPriceMillimes: number,
+): void {
+  const session = loadEstimateSession()
+  if (session === null || session.response.estimate_id !== estimateId) {
+    return
+  }
+  saveEstimateSession({
+    ...session,
+    saved_price_millimes: actualPriceMillimes,
+  })
+}
+
 export function clearEstimateSession(): void {
   try {
     window.sessionStorage.removeItem(STORAGE_KEY)

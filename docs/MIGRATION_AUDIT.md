@@ -380,3 +380,31 @@ fixtures pytest.
 - Erreurs françaises avec code stable.
 - Aucun secret dans le dépôt, les réponses ou les logs.
 - Isolation RLS prouvée pour les estimations, les trajets et les tarifs.
+
+## 12. Corrections de la phase 5
+
+Audit rejoué le 2026-11-15 après la migration frontend. Les vérifications
+automatisées disponibles passent : `npm run lint` (0 avertissement, 0 erreur),
+`npm run build` (TypeScript strict + Vite) et 102 tests Deno. Aucun Supabase
+local, Docker, navigateur automatisé ni clé ORS n'est disponible dans cet
+environnement : `supabase db reset`, `supabase test db` et le parcours distant
+restent à exécuter sur le projet de l'utilisateur.
+
+| Point | Correction appliquée |
+| --- | --- |
+| S6 – géométrie ORS non bornée | Maximum de 20 000 points, coordonnées finies, contrainte SQL `estimates_route_geometry_max_points` |
+| S8 – tarifs historiques exposés | La politique RLS ne rend visibles que les lignes `active = true` |
+| S3 – compteurs de débit non purgés | `consume_rate_limit()` supprime les fenêtres de plus d'un jour avant incrément |
+| CORS | Origines strictes sans `*`, méthodes `GET/POST/OPTIONS`, en-têtes explicites, refus 403 |
+| Secrets | Aucun secret suivi par Git ; contrôle des clés, refus de `service_role` dans le client, validation HTTPS de l'URL Supabase |
+| Coût ORS | Les tarifs sont validés avant l'appel de routage, pour éviter un appel facturé si la configuration est absente |
+| Entrées | Bornes de corps, labels, bagages, prix réel, notes, recherche et longueur de géométrie validées côté client et serveur |
+| Bug de session | Le prix réel enregistré est aussi persisté dans `sessionStorage`, donc un retour sur `/resultat` n'affiche plus le formulaire |
+| Session expirée | Les erreurs Edge 401/429/5xx affichent un message français au lieu du message brut de la passerelle |
+| Performance | Leaflet et `react-leaflet` sont chargés à la demande : le bundle initial passe de 724 kB à 569 kB (162 kB gzip), la carte dans un chunk de 157 kB |
+| Accessibilité | Prix réel relié à son aide et à son erreur (`aria-describedby`, `aria-invalid`), combobox avec `aria-haspopup`, cibles de 44 px conservées |
+| RLS | Le test pgTAP compte désormais 18 assertions, dont l'invisibilité des tarifs inactifs et l'unicité du trajet par estimation |
+
+Deux limites restent volontairement inchangées : le calcul du prix ne dépend
+toujours pas de la durée (parité avec FastAPI) et `waiting_part` reste à zéro
+tant que les tarifs d'attente officiels ne sont pas renseignés.

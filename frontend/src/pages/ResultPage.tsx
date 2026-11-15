@@ -11,15 +11,17 @@ import {
   ShieldCheck,
   TriangleAlert,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
-import { MapView } from '../components/MapView'
 import { Spinner } from '../components/Spinner'
 import { getErrorMessage, saveTrip } from '../services/api'
 import type { EstimateSession } from '../types/api'
-import { loadEstimateSession } from '../utils/estimateSession'
+import {
+  loadEstimateSession,
+  persistSavedPrice,
+} from '../utils/estimateSession'
 import {
   formatDateTime,
   formatDistance,
@@ -29,6 +31,8 @@ import {
   formatMillimes,
   formatPriceRangeValue,
 } from '../utils/format'
+
+const MapView = lazy(() => import('../components/MapView'))
 
 interface BreakdownRowProps {
   label: string
@@ -158,6 +162,7 @@ function SaveTripPanel({
         estimateId,
         actualPriceMillimes: millimes,
       })
+      persistSavedPrice(estimateId, millimes)
       setSavedMillimes(millimes)
       setStatus('saved')
     } catch (saveError) {
@@ -241,6 +246,7 @@ function SaveTripPanel({
       <div className="relative mt-1">
         <input
           id="actual-price"
+          name="actual-price"
           value={priceInput}
           onChange={(event) => {
             setPriceInput(event.target.value)
@@ -248,8 +254,14 @@ function SaveTripPanel({
           }}
           inputMode="decimal"
           autoComplete="off"
+          maxLength={14}
           placeholder="6,850"
-          aria-describedby="actual-price-help"
+          aria-invalid={error !== null ? true : undefined}
+          aria-describedby={
+            error === null
+              ? 'actual-price-help'
+              : 'actual-price-help actual-price-error'
+          }
           disabled={status === 'saving'}
           className="h-11 w-full rounded-xl border border-hairline bg-canvas pr-10 pl-3 text-sm font-semibold text-ink placeholder:font-normal placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:cursor-wait disabled:opacity-70"
         />
@@ -265,7 +277,11 @@ function SaveTripPanel({
       </p>
 
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-medium text-red-700">
+        <p
+          id="actual-price-error"
+          role="alert"
+          className="mt-2 text-xs font-medium text-red-700"
+        >
           {error}
         </p>
       ) : null}
@@ -349,13 +365,22 @@ function ResultContent({ session }: ResultContentProps) {
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-8">
         <div className="relative z-0 h-[280px] w-full lg:sticky lg:top-24 lg:order-2 lg:h-[calc(100dvh-12rem)] lg:min-h-[480px] lg:overflow-hidden lg:rounded-2xl lg:shadow-card">
-          <MapView
-            origin={{ lat: origin.lat, lon: origin.lon }}
-            destination={{ lat: destination.lat, lon: destination.lon }}
-            route={response.route_geometry.coordinates}
-            originLabel={origin.label}
-            destinationLabel={destination.label}
-          />
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="h-full w-full animate-pulse bg-soft-high"
+              />
+            }
+          >
+            <MapView
+              origin={{ lat: origin.lat, lon: origin.lon }}
+              destination={{ lat: destination.lat, lon: destination.lon }}
+              route={response.route_geometry.coordinates}
+              originLabel={origin.label}
+              destinationLabel={destination.label}
+            />
+          </Suspense>
 
           <div className="pointer-events-none absolute top-3 right-16 left-3 z-10 rounded-xl bg-white/95 px-3 py-2 shadow-card backdrop-blur">
             <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-ink">

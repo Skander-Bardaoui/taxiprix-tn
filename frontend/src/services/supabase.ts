@@ -67,6 +67,33 @@ function readConfig(): SupabaseConfig {
     )
   }
 
+  const isLocalHost =
+    parsedUrl.hostname === 'localhost' ||
+    parsedUrl.hostname === '127.0.0.1' ||
+    parsedUrl.hostname === '[::1]'
+
+  if (parsedUrl.protocol === 'http:' && !isLocalHost) {
+    throw new ApiError(
+      "L'adresse Supabase distante doit utiliser HTTPS.",
+      null,
+      'insecure_supabase_url',
+    )
+  }
+
+  if (
+    parsedUrl.pathname !== '/' ||
+    parsedUrl.search !== '' ||
+    parsedUrl.hash !== '' ||
+    parsedUrl.username !== '' ||
+    parsedUrl.password !== ''
+  ) {
+    throw new ApiError(
+      "L'adresse Supabase doit être une origine sans chemin, sans paramètre et sans identifiant. Vérifiez VITE_SUPABASE_URL.",
+      null,
+      'invalid_supabase_url',
+    )
+  }
+
   if (decodeJwtRole(anonKey) === 'service_role') {
     throw new ApiError(
       'La clé Supabase fournie est une clé service_role. Utilisez uniquement la clé anon publique dans le frontend.',
@@ -76,7 +103,7 @@ function readConfig(): SupabaseConfig {
   }
 
   return {
-    url: parsedUrl.toString().replace(/\/+$/, ''),
+    url: parsedUrl.origin,
     anonKey,
   }
 }

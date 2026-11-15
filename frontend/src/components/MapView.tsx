@@ -127,8 +127,7 @@ export function MapView({
   route,
   originLabel,
   destinationLabel,
-}: MapViewProps) {
-  const positions = useMemo<[number, number][]>(() => {
+}: MapViewProps) {  const positions = useMemo<[number, number][]>(() => {
     const nextPositions: [number, number][] = []
 
     if (origin) {
@@ -226,3 +225,5 @@ export function MapView({
     </div>
   )
 }
+
+export default MapView

@@ -18,6 +18,8 @@ export function jsonResponse(
   const headers = corsHeadersFor(request, allowedOrigins)
   headers.set('content-type', JSON_CONTENT_TYPE)
   headers.set('cache-control', 'no-store')
+  headers.set('x-content-type-options', 'nosniff')
+  headers.set('referrer-policy', 'no-referrer')
   return new Response(JSON.stringify(body), { status, headers })
 }
 

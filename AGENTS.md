@@ -425,7 +425,7 @@ l'interface.
   FastAPI reste inchange et aucune fonctionnalite Supabase n'est encore active.
 - Phase 1 implementee : 4 tables (`tariffs`, `estimates`, `trips`,
   `api_rate_limits`), index, contraintes, RLS, seed du tarif actif,
-  `consume_rate_limit()`, `get_user_history_stats()` et test pgTAP de 16
+  `consume_rate_limit()`, `get_user_history_stats()` et test pgTAP de 18
   assertions. `supabase db reset` et `supabase test db` n'ont pas ete executes
   localement : ils doivent tourner sur un projet Supabase lie (ou une machine
   avec Docker) avant la mise en production.
@@ -463,6 +463,18 @@ l'interface.
   La recette fonctionnelle complete (estimation -> resultat -> prix reel ->
   historique) exige le projet Supabase de l'utilisateur, car aucun Supabase local
   n'est lance dans cet environnement.
+- Phase 5 terminee (verification distante en attente) : audit applique et
+  documente dans `docs/MIGRATION_AUDIT.md`. Geometrie ORS bornee a 20 000 points
+  et contrainte SQL, tarifs inactifs invisibles sous RLS, purge quotidienne des
+  compteurs de debit, validation stricte de `VITE_SUPABASE_URL` (HTTPS, origine
+  seule), refus de `service_role`, prix reel persiste dans la session, erreurs
+  Edge 401/429/5xx traduites, MapView chargee a la demande (bundle initial
+  569 kB, 162 kB gzip) et associations ARIA du prix reel. Le test pgTAP passe a
+  18 assertions (tarifs inactifs, unicite du trajet).
+- Verification de la phase 5 (2026-11-15) : `npm run lint` retourne 0
+  avertissement et 0 erreur ; `npm run build` reussit ; 102 tests Deno passent ;
+  `supabase test db` et l'audit axe restent a executer sur le projet lie ou avec
+  Docker, absents de cet environnement.
 
 ## Consigne de maintenance
 

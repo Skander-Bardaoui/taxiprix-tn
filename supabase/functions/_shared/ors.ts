@@ -20,6 +20,7 @@ export const ORS_GEOCODE_URL = 'https://api.openrouteservice.org/geocode/search'
 export const ORS_DIRECTIONS_URL =
   'https://api.openrouteservice.org/v2/directions/driving-car/geojson'
 export const ORS_GEOCODE_LIMIT = 5
+export const MAX_ROUTE_GEOMETRY_POINTS = 20_000
 
 export interface RouteResult {
   readonly distance_m: number
@@ -215,13 +216,18 @@ function parseDirectionsPayload(payload: unknown): RouteResult {
   if (geometry.type !== 'LineString' || !Array.isArray(geometry.coordinates)) {
     throw new UpstreamInvalidResponseError(messages.invalidResponse)
   }
+  if (geometry.coordinates.length > MAX_ROUTE_GEOMETRY_POINTS) {
+    throw new UpstreamInvalidResponseError(messages.invalidResponse)
+  }
 
   const coordinates: [number, number][] = []
   for (const point of geometry.coordinates) {
     if (
       !Array.isArray(point) ||
       typeof point[0] !== 'number' ||
-      typeof point[1] !== 'number'
+      typeof point[1] !== 'number' ||
+      !Number.isFinite(point[0]) ||
+      !Number.isFinite(point[1])
     ) {
       throw new UpstreamInvalidResponseError(messages.invalidResponse)
     }

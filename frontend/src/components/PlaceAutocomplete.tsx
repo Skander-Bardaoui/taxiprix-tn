@@ -140,6 +140,7 @@ export function PlaceAutocomplete({
             type="text"
             role="combobox"
             aria-autocomplete="list"
+            aria-haspopup="listbox"
             aria-expanded={showDropdown}
             aria-controls={listboxId}
             aria-activedescendant={activeOptionId}

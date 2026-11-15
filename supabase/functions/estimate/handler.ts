@@ -65,10 +65,11 @@ export function createEstimateHandler(
       }
 
       const payload = parseEstimateRequest(await readJsonBody(request))
-      const [tariffs, route] = await Promise.all([
-        dependencies.loadTariffs(),
-        dependencies.route(payload.origin, payload.destination),
-      ])
+      const tariffs = await dependencies.loadTariffs()
+      const route = await dependencies.route(
+        payload.origin,
+        payload.destination,
+      )
 
       const fare = estimateFare(route.distance_m, route.duration_s, tariffs, {
         departureTime: payload.departure_time,

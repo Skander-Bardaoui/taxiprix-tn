@@ -353,6 +353,7 @@ export function HistoryPage() {
               setSearchInput(event.target.value)
               setPage(1)
             }}
+            maxLength={80}
             placeholder="Rechercher une adresse…"
             className="h-11 w-full rounded-xl border border-hairline bg-canvas pr-3 pl-9 text-sm text-ink placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
           />

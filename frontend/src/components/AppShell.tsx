@@ -9,11 +9,13 @@ import { ErrorAlert } from './ErrorAlert'
 
 export function AppShell() {
   const { pathname } = useLocation()
-  const { error, retry } = useSession()
+  const { status, error, retry } = useSession()
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
+
+  const isSessionBlocked = status === 'error'
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
@@ -25,16 +27,17 @@ export function AppShell() {
       </a>
       <AppHeader />
       <main id="main-content" className="flex-1 pt-16 pb-20 lg:pt-0 lg:pb-0">
-        {error ? (
-          <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 lg:px-8 lg:pt-6">
+        {isSessionBlocked ? (
+          <div className="mx-auto w-full max-w-[1440px] px-4 py-6 lg:px-8 lg:py-10">
             <ErrorAlert
               title="Connexion indisponible"
-              message={error}
+              message={error ?? 'Impossible d’ouvrir une session.'}
               onRetry={retry}
             />
           </div>
-        ) : null}
-        <Outlet />
+        ) : (
+          <Outlet />
+        )}
       </main>
       <AppFooter />
       <BottomNav />
