@@ -4,7 +4,7 @@ import {
   MapPinned,
   SearchX,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FocusEvent, KeyboardEvent } from 'react'
 
 import { useGeocodeSearch } from '../hooks/useGeocodeSearch'
@@ -40,6 +40,8 @@ export function PlaceAutocomplete({
 }: PlaceAutocompleteProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
+  const isTouchingListRef = useRef(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const { results, isSearching, hasSearched, error } = useGeocodeSearch(
     value,
     selectedPlace === null,
@@ -53,9 +55,11 @@ export function PlaceAutocomplete({
     (isSearching || hasSearched || error !== null)
 
   const selectPlace = (place: GeocodeResult) => {
+    isTouchingListRef.current = false
     onSelect(place)
     setIsOpen(false)
     setActiveIndex(-1)
+    inputRef.current?.blur()
   }
 
   const handleInputChange = (nextValue: string) => {
@@ -104,6 +108,15 @@ export function PlaceAutocomplete({
   }
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (isTouchingListRef.current) {
+      window.setTimeout(() => {
+        isTouchingListRef.current = false
+        setIsOpen(false)
+        setActiveIndex(-1)
+      }, 250)
+      return
+    }
+
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setIsOpen(false)
       setActiveIndex(-1)
@@ -155,6 +168,7 @@ export function PlaceAutocomplete({
             ) : null}
           </div>
           <input
+            ref={inputRef}
             id={id}
             type="text"
             role="combobox"
@@ -178,7 +192,13 @@ export function PlaceAutocomplete({
       </div>
 
       {showDropdown ? (
-        <div className="absolute inset-x-0 top-[calc(100%+0.375rem)] z-40 overflow-hidden rounded-xl border border-hairline bg-white shadow-float">
+        <div
+          className="absolute inset-x-0 top-[calc(100%+0.375rem)] z-40 overflow-hidden rounded-xl border border-hairline bg-white shadow-float"
+          onPointerDown={() => {
+            isTouchingListRef.current = true
+          }}
+          onMouseDown={(event) => event.preventDefault()}
+        >
           {isSearching ? (
             <p className="flex items-center gap-2 px-3.5 py-3 text-sm text-muted">
               <Spinner size={15} />

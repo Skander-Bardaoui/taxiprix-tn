@@ -333,9 +333,13 @@ production. Les deux procedures n'exigent ni Docker ni Supabase local.
     d'outils Carte/GPS/Inverser ; les etats initial, selection carte et
     localisation GPS passent axe sans violation WCAG 2.1 AA en 1280x900 et
     390x844.
-  - le formulaire a ete compacte sur telephone le 2026-11-15 : carte limitee a
-    `32dvh` (230 a 320 px), suppléments sur une seule ligne, badge masque sur
-    mobile et marges sures iOS ; en 390x844 la page passe de 1323 a 1148 px ;
+  - le formulaire a ete compacte sur telephone le 2026-11-15 : suppléments sur
+    une seule ligne, badge masque sur mobile et marges sures iOS ; la carte est
+    reglee a `40dvh` (260 a 380 px) pour rester lisible sans noyer le
+    formulaire (338 px en 390x844, 260 px en 360x640) ;
+  - le 2026-11-15, la selection d'une suggestion resiste au blur declenche
+    avant le clic sur iOS : la liste deroulante reste montee pendant
+    l'interaction tactile, la selection ferme la liste et le clavier ;
 - Projet Supabase heberge configure le 2026-11-15 :
   - 4 migrations et le seed sont appliques ;
   - la connexion anonyme est active ;

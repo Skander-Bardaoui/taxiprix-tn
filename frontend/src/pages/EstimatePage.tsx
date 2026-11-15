@@ -477,7 +477,7 @@ export function EstimatePage() {
   return (
     <div className="mx-auto w-full max-w-[1440px] lg:px-8 lg:py-8">
       <div className="lg:grid lg:grid-cols-[minmax(380px,440px)_minmax(0,1fr)] lg:items-start lg:gap-7">
-        <div className="relative z-0 h-[32dvh] min-h-[230px] max-h-[320px] w-full lg:sticky lg:top-24 lg:order-2 lg:h-[calc(100dvh-8rem)] lg:max-h-none lg:min-h-[520px] lg:overflow-hidden lg:rounded-2xl lg:shadow-card">
+        <div className="relative z-0 h-[40dvh] min-h-[260px] max-h-[380px] w-full lg:sticky lg:top-24 lg:order-2 lg:h-[calc(100dvh-8rem)] lg:max-h-none lg:min-h-[520px] lg:overflow-hidden lg:rounded-2xl lg:shadow-card">
           <Suspense
             fallback={
               <div
