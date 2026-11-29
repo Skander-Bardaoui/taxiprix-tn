@@ -236,10 +236,14 @@ redirige vers `/`.
 ### OpenRouteService
 
 - Geocodage :
-  `https://api.openrouteservice.org/geocode/search` avec
+  `https://api.heigit.org/pelias/v1/search` avec
   `boundary.country=TN`, `size=5` et `lang=fr`.
+- Geocodage inverse : `https://api.heigit.org/pelias/v1/reverse`.
 - Itineraire :
-  `https://api.openrouteservice.org/v2/directions/driving-car/geojson`.
+  `https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson`.
+- L'ancien hote `api.openrouteservice.org` a ete arrete par HeiGIT
+  (annonce du 2026-04-28) et repond `410 Gone`. La cle ORS existante reste
+  valable sur `api.heigit.org` sans changement d'en-tete.
 - Cle : `ORS_API_KEY`, envoyee dans `Authorization`, jamais loguee.
 - Retour : distance, duree et geometrie GeoJSON `LineString`.
 - Timeout : 10 secondes.
@@ -318,6 +322,12 @@ production. Les deux procedures n'exigent ni Docker ni Supabase local.
 - Le depot ne contient plus que les composants actifs : `frontend/`,
   `supabase/`, `docs/`, `scripts/` et les maquettes. Aucune implementation
   serveur concurrente n'est presente.
+- Verification locale du 2026-11-29 : migration des URL ORS vers
+  `api.heigit.org` (`pelias/v1` pour le geocodage, `openrouteservice/v2` pour
+  l'itineraire) ; l'ancien hote renvoyait `410 Gone` en production, ce qui
+  affichait le repli « adresse introuvable » sur la carte. Les 109 tests Deno
+  passent. Le deploiement des fonctions reste a faire via
+  `npx supabase functions deploy geocode estimate --remote --use-api`.
 - Verification locale du 2026-11-15 :
   - 109 tests Deno passent sans appel reseau ;
   - `deno check` passe sur les deux entrypoints, les tests et le script

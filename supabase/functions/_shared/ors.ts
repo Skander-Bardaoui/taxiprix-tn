@@ -16,11 +16,11 @@ import type {
 import { parseGeocodeResults } from './validation.ts'
 
 export const ORS_TIMEOUT_MS = 10_000
-export const ORS_GEOCODE_URL = 'https://api.openrouteservice.org/geocode/search'
+export const ORS_GEOCODE_URL = 'https://api.heigit.org/pelias/v1/search'
 export const ORS_REVERSE_GEOCODE_URL =
-  'https://api.openrouteservice.org/geocode/reverse'
+  'https://api.heigit.org/pelias/v1/reverse'
 export const ORS_DIRECTIONS_URL =
-  'https://api.openrouteservice.org/v2/directions/driving-car/geojson'
+  'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson'
 export const ORS_GEOCODE_LIMIT = 5
 export const ORS_REVERSE_GEOCODE_LIMIT = 1
 export const MAX_ROUTE_GEOMETRY_POINTS = 20_000
